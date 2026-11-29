@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Rectangle, WindowState } from "./shell/types/windowState";
 import Window from "./shell/components/Window";
 import DesktopIcons from "./shell/components/DesktopIcons";
-import StartMenu from "./shell/components/StartMenu";
+import StartButton from "./shell/components/StartButton";
 import { APPS } from "./shell/data/apps";
+import StartMenu from "./shell/components/StartMenu";
+import Clock from "./shell/components/Clock";
 
 function getTopZ(windows: WindowState[]): number {
     return Math.max(0, ...windows.map((win) => win.z))
@@ -12,6 +14,22 @@ function getTopZ(windows: WindowState[]): number {
 function Shell() {
     const [windows, setWindows] = useState<WindowState[]>([]);
     const activeZ = getTopZ(windows.filter((win) => !win.minimized));
+    const [startOpen, setStartOpen] = useState(false);
+
+    useEffect(() => {
+        if (!startOpen) return;
+
+        function handleKeyDown(e: KeyboardEvent) {
+            if (e.key === 'Escape') {
+                setStartOpen(false);
+            }
+        }
+
+        document.addEventListener("keydown", handleKeyDown);
+        return () => {
+            document.removeEventListener("keydown", handleKeyDown);
+        }
+    }, [startOpen]);
 
     function openApp(appID: string) {
         setWindows((prev) => {
@@ -102,6 +120,27 @@ function Shell() {
         });
     }
 
+    function taskClick(appID: string) {
+        const win = windows.find((w) => w.appID === appID);
+        if (!win) return;
+
+        if (!win.minimized && win.z === activeZ) {
+            minimizeApp(appID);
+        } else {
+            focusApp(appID);
+        }
+    }
+
+    function minimizeAll() {
+        setWindows((prev) => {
+            if (prev.every((win) => win.minimized)) {
+                return prev;
+            };
+
+            return prev.map((win) => (win.minimized === false ? {...win, minimized: true} : win));
+        });
+    }
+
     return (
         <div className="shell">
             <main className="desktop">
@@ -123,20 +162,36 @@ function Shell() {
                 </div>
             </main>
             <footer className="taskbar">
-                <StartMenu />
-                <div className="taskbar-tasks">
-                    {windows.map((win) => (
-                        <button
-                            key={win.appID}
-                            className={win.z === activeZ ? 'task-button is-active' : 'task-button'}
-                            onClick={() => focusApp(win.appID)}
-                        >
-                            {APPS.find((app) => app.id === win.appID)?.title}
-                        </button>
-                    ))}
+                <StartButton open={startOpen} onToggle={() => setStartOpen((open) => !open)}/>
+                <button type="button" className="show-desktop-button" onClick={minimizeAll}>
+                    Show Desktop
+                </button>
+                    <div className="taskbar-tasks">
+                        {windows.map((win) => {
+                            const classes = ["task-button"];
+                            if (!win.minimized && win.z === activeZ) classes.push("is-active");
+                            if (win.minimized) classes.push("is-minimized");
+
+                            return (
+                                <button
+                                    key={win.appID}
+                                    className={classes.join(" ")}
+                                    onClick={() => taskClick(win.appID)}
+                                >
+                                    {APPS.find((app) => app.id === win.appID)?.title}
+                                </button>
+                            );
+                        })}
+                    </div>
+                <div className="taskbar-tray">
+                        <Clock></Clock>
                 </div>
-                <div className="taskbar-tray">12:00 AM</div>
-                { /* hardcoded for now, will be an actual timestamp/timer during the event */}
+                {startOpen && (
+                    <>
+                        <div className="start-backdrop" onPointerDown={() => setStartOpen(false)}></div>
+                        <StartMenu onOpenApp={openApp} onClose={() => setStartOpen(false)}></StartMenu>
+                    </>
+                )}
             </footer>
         </div>
     );
