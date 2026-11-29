@@ -11,7 +11,7 @@ export const APPS: AppDef[] = [
         id: 'registration',
         title: 'Register for GrizzHacks',
         icon: '/shared/assets/register-icon.png',
-        url: '/apps/registration/index.html'
+        url: '/apps/register/index.html'
     },
     {
         id: 'about-us',
