@@ -34,8 +34,8 @@ export const APPS: AppDef[] = [
     {
         id: 'sponsors',
         title: 'Sponsors',
-        icon: '',
-        url: ''
+        icon: '/shared/assets/placeholder-icon.png',
+        url: '/apps/_template/index.html'
     },
     {
         id: 'faq',
