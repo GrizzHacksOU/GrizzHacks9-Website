@@ -21,6 +21,7 @@ body {
     background: teal;
     position: relative;
     overflow: hidden;
+    isolation: isolate;
 }
 
 .desktop-icons {
@@ -171,6 +172,20 @@ iframe {
     display: flex;
     align-items: center;
     gap: 4px;
+    position: relative;
+}
+
+.start-menu {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    z-index: 11;
+}
+
+.start-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
 }
 
 .taskbar-tasks {
