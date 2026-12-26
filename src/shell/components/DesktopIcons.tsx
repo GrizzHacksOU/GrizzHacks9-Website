@@ -4,9 +4,10 @@ import DesktopIcon from "./DesktopIcon";
 
 interface DesktopIconsProps {
     onOpenApp: (id: string) => void;
+    mobile: boolean;
 }
 
-export default function DesktopIcons({onOpenApp}: DesktopIconsProps) {
+export default function DesktopIcons({onOpenApp, mobile}: DesktopIconsProps) {
     const [selectedID, setSelectedID] = useState<string | null>(null);
 
     function handleEmptyClick(e: React.MouseEvent<HTMLDivElement>) {
@@ -21,6 +22,7 @@ export default function DesktopIcons({onOpenApp}: DesktopIconsProps) {
                 <DesktopIcon
                     key={app.id}
                     app={app}
+                    mobile={mobile}
                     selected={app.id === selectedID}
                     onSelect={setSelectedID}
                     onOpen={onOpenApp}

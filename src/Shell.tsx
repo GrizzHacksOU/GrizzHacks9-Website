@@ -6,6 +6,9 @@ import StartButton from "./shell/components/StartButton";
 import { APPS } from "./shell/data/apps";
 import StartMenu from "./shell/components/StartMenu";
 import Clock from "./shell/components/Clock";
+import { useMediaQuery } from "./shell/hooks/useMediaQuery";
+
+const MOBILE_QUERY = "(max-width: 640px)";
 
 function getTopZ(windows: WindowState[]): number {
     return Math.max(0, ...windows.map((win) => win.z))
@@ -15,6 +18,7 @@ function Shell() {
     const [windows, setWindows] = useState<WindowState[]>([]);
     const activeZ = getTopZ(windows.filter((win) => !win.minimized));
     const [startOpen, setStartOpen] = useState(false);
+    const isMobile = useMediaQuery(MOBILE_QUERY);
 
     useEffect(() => {
         if (!startOpen) return;
@@ -125,7 +129,7 @@ function Shell() {
         if (!win) return;
 
         if (!win.minimized && win.z === activeZ) {
-            minimizeApp(appID);
+            handleMinimize(appID);
         } else {
             focusApp(appID);
         }
@@ -141,21 +145,30 @@ function Shell() {
         });
     }
 
+    function handleMinimize(appID: string) {
+        if (isMobile) minimizeAll();
+        else minimizeApp(appID);
+    }
+
     return (
-        <div className="shell">
+        <div className={isMobile ? "shell is-mobile" : "shell"}>
             <main className="desktop">
-                <DesktopIcons onOpenApp={openApp}/>
+                <DesktopIcons
+                    onOpenApp={openApp}
+                    mobile={isMobile}
+                />
                 <div className="window-layer">
                     {windows.map((win) => (
                         <Window
                             key={win.appID}
                             win={win}
                             active={!win.minimized && win.z === activeZ}
+                            mobile={isMobile}
                             onFocus={focusApp}
                             onClose={closeApp}
                             onMove={moveApp}
                             onResize={resizeApp}
-                            onMinimize={minimizeApp}
+                            onMinimize={handleMinimize}
                             onMaximizeToggle={toggleMaximize}
                         />
                     ))}
@@ -164,7 +177,7 @@ function Shell() {
             <footer className="taskbar">
                 <StartButton open={startOpen} onToggle={() => setStartOpen((open) => !open)}/>
                 <button type="button" className="show-desktop-button" onClick={minimizeAll}>
-                    Show Desktop
+                    {isMobile ? "Home" : "Show Desktop"}
                 </button>
                     <div className="taskbar-tasks">
                         {windows.map((win) => {
