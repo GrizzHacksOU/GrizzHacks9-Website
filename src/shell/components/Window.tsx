@@ -10,6 +10,7 @@ const MIN_HEIGHT = 240;
 interface WindowProps {
     win: WindowState;
     active: boolean;
+    mobile: boolean;
     onFocus: (id: string) => void;
     onClose: (id: string) => void;
     onMove: (id: string, x: number, y: number) => void;
@@ -39,7 +40,7 @@ function clamp(value: number, min: number, max: number): number {
     return Math.min(Math.max(value, min), max);
 }
 
-export default function Window({win, active, onFocus, onClose, onMove, onResize, onMinimize, onMaximizeToggle}: WindowProps) {
+export default function Window({win, active, mobile, onFocus, onClose, onMove, onResize, onMinimize, onMaximizeToggle}: WindowProps) {
     const app = APPS.find((app) => app.id === win.appID);
     const dragStart = useRef<DragStart | null>(null);
     const [dragging, setDragging] = useState(false);
@@ -48,6 +49,8 @@ export default function Window({win, active, onFocus, onClose, onMove, onResize,
     if (!app) return null;
 
     function handleTitlePointerDown(e: React.PointerEvent<HTMLDivElement>) {
+        if (fullSize) return;
+
         if (e.button !== 0) return;
         if ((e.target as HTMLElement).closest(".title-bar-controls")) return;
         if (win.maximized) return;
@@ -136,18 +139,20 @@ export default function Window({win, active, onFocus, onClose, onMove, onResize,
     }
 
     function handleTitleDoubleClick(e: React.MouseEvent<HTMLDivElement>) {
+        if (mobile) return;
         if ((e.target as HTMLElement).closest(".title-bar-controls")) return;
         onMaximizeToggle(win.appID);
     }
 
     const classes = ["window"];
+    const fullSize = win.maximized || mobile;
     if (active) classes.push("is-active");
     if (win.minimized) classes.push("is-minimized");
-    if (win.maximized) classes.push("is-maximized");
+    if (fullSize) classes.push("is-maximized");
 
-    const style = win.maximized ?
-        {zIndex: win.z} :
-        {left: win.x, top: win.y, width: win.width, height: win.height, zIndex: win.z};
+    const style = fullSize
+        ? {zIndex: win.z}
+        : {left: win.x, top: win.y, width: win.width, height: win.height, zIndex: win.z};
 
     return (
         <div
@@ -169,10 +174,9 @@ export default function Window({win, active, onFocus, onClose, onMove, onResize,
                         aria-label="Minimize"
                         onClick={() => onMinimize(win.appID)}>
                     </button>
-                    <button
-                        aria-label={win.maximized ? "Restore" : "Maximize"}
-                        onClick={() => onMaximizeToggle(win.appID)}>
-                    </button>
+                    {!mobile &&
+                        (<button aria-label={win.maximized ? "Restore" : "Maximize"} onClick={() => onMaximizeToggle(win.appID)} />)
+                    }
                     <button
                         aria-label="Close"
                         onClick={() => onClose(win.appID)}>
@@ -183,7 +187,7 @@ export default function Window({win, active, onFocus, onClose, onMove, onResize,
                 <iframe src={app.url} title={app.title}></iframe>
                 {(!active || dragging) && <div className="focus-shield"/>}
             </div>
-            {!win.maximized && EDGES.map((edge) => (
+            {!fullSize && EDGES.map((edge) => (
                 <div
                     key={edge}
                     className={`resize-handle resize-${edge}`}

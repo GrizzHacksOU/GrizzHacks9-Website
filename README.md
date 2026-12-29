@@ -186,7 +186,7 @@ License files live next to each vendored file in `public/shared/`. If you add a 
 | Name | Team | Role |About |
 |------|------|------|-------|
 | Jay M. | Tech Team lead | Lead Developer, Shell & backend developer | i liek mimikyuz |
-| Angel S. | Design Team Lead | Lead asset designer, `Tracks` page developer | <TODO> |
+| Angel S. | Design Team Lead | Lead Asset Designer, `Tracks` page developer | <TODO> |
 | Nora C. | Design/Tech | Asset designer, `Tracks` page developer | <TODO> |
 | Jude G. | Design/Tech | Asset designer, `Sponsors` page developer | <TODO> |
 | Alex C. | Tech | Registration form & backend developer | <TODO> |
@@ -195,3 +195,5 @@ License files live next to each vendored file in `public/shared/`. If you add a 
 | Rehan M. | Tech | `Schedule` page developer | <TODO> |
 | Ruhan K. | Tech | `FAQ` page developer | <TODO> |
 | Aditya K. | Tech | `Team` page developer | <TODO> |
+
+<sub><sub><sub>who the hell even reads these lmao<sub><sub><sub>
