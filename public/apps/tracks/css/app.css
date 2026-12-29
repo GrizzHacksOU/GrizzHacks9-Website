@@ -65,12 +65,12 @@ img {
     display: flex;
     align-items: center;
 
-    --blacksquareSize: min(90cqh, 60cqw);
-    --cdSize: calc(var(--blacksquareSize) * 0.95);
+    --coverSize: min(90cqh, 60cqw);
+    --cdSize: calc(var(--coverSize) * 0.95);
 }
-#blackSquare {
-    width: var(--blacksquareSize);
-    height: var(--blacksquareSize);
+#cover {
+    width: var(--coverSize);
+    height: var(--coverSize);
     position: relative;
     z-index: 2;
 }
@@ -167,6 +167,8 @@ img {
     margin: auto 0;
     
     pointer-events: none;
+
+    transform: translateX(-50%);
 }
 
 
