@@ -13,9 +13,9 @@ const cd = document.getElementById("cd")
 const cover = document.getElementById("cover")
 
 /* Track list */
-const tracks = ["01_beginner", "02_social_good", "03_fintech"].map(name => ({
+const tracks = ["00_TBA", "00_TBA", "00_TBA"].map(name => ({
     title:  `${name}.mp3`,
-    artist: "Sponsor",
+    artist: "TBA",
 
     src:    `song_stuff/${name}.mp3`,
     lyrics: `song_stuff/${name}.txt`,
@@ -77,6 +77,10 @@ function loadTrack(index = currentIndex+1) {
     setTrackTitle(currentTrack.title);
     progressTracker.style.left = "0%";
 
+    // Set chosen background color
+    trackList.querySelector(".playing")?.classList.remove("playing"); // remove whichever is holding playing if any
+    trackList.children[currentIndex].querySelector("button").classList.add("playing");
+
     // Set lyrics
     fetch(currentTrack.lyrics)
         .then(res => res.ok ? res.text() : "No lyrics available")
@@ -96,10 +100,11 @@ function loadTrack(index = currentIndex+1) {
  * Render the trackList
  */
 function renderTrackList() {
-    trackList.replaceChildren();
+    trackList.replaceChildren(); // clear list
     
     tracks.forEach((track, index) => {
         const li = document.createElement("li");
+        
         const btn = document.createElement("button")
         btn.addEventListener('click', () => loadTrack(index));
 

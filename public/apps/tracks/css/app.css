@@ -263,9 +263,7 @@ ul {
     margin: 0;
     padding: 0;
 }
-#trackList button:hover {
-    background-color: rgb(61, 71, 116);
-}
+
 #trackList button {
     display: flex;
     align-items: center;
@@ -278,6 +276,14 @@ ul {
     background-color: inherit;
     color: white;
 }
+
+#trackList button:hover {
+    background-color: rgb(61, 71, 116);
+}
+#trackList button.playing {
+    background-color: rgb(94, 105, 155)
+}
+
 .trackName {
     text-align: left;
     width: 50%;
