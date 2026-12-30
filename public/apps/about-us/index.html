@@ -3,10 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/shared/fonts/press-start-2p/400.css">
+    <link rel="stylesheet" href="/shared/fonts/silkscreen/400.css">
     <link rel="stylesheet" href="/apps/about-us/css/app.css">
     <title>About GrizzHacks</title>
   </head>
   <body>
+    <header class="hero">
+      <h1>GrizzHacks 9</h1>
+    </header>
+
     <div class="hm-body">
       <nav class="hm-left">
         <div class="hm-tabs">
@@ -15,7 +21,7 @@
           <button class="hm-tab" data-tab="search">Search</button>
         </div>
         <div class="hm-panel">
-          <input class="hm-search" placeholder="Type a word..." hidden>
+          <input class="hm-search" placeholder="Type a word..." aria-label="Search pages" hidden>
           <ul class="hm-list"></ul>
         </div>
       </nav>
