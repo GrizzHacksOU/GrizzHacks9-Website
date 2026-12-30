@@ -2,22 +2,37 @@
 const teams = [
     {
         id: "team1",
-        name: "Placeholder 1",
+        name: "Eboard",
         members: [
             {
-                id: "person1",
-                name: "Person 1",
+                id: "Kaeden",
+                name: "Kaeden",
                 role: "Software Developer",
                 major: "Computer Science",
                 graduationYear: 2027,
                 image: "",
+                theme: {
+                    primary: "#7047a3",
+                    primaryLight: "#8965bd",
+                    primaryDark: "#503077",
+                    background: "#f1ebf7",
+                    profileBackground: "#f8f4fc",
+                    contentBackground: "#ffffff",
+                    imageBackground: "#eee7f5",
+                    secondary: "#e6d9f5",
+                    secondaryLight: "#f3ecfa",
+                    text: "#2b2333",
+                    link: "#503077",
+                    border: "#c4b4d4",
+                    imageBorder: "#b7a5ca"
+                },
                 links: [],
                 quote: "Be right back!",
                 funFact: "I enjoy building websites."
             },
             {
-                id: "person2",
-                name: "Person 2",
+                id: "Devin",
+                name: "Devin",
                 role: "UI/UX Designer",
                 major: "Graphic Design",
                 graduationYear: 2028,
@@ -27,8 +42,8 @@ const teams = [
                 funFact: "I love drawing."
             },
             {
-                id: "person3",
-                name: "Person 3",
+                id: "Sarahi",
+                name: "Sarahi",
                 role: "Software Developer",
                 major: "Computer Science",
                 graduationYear: 2027,
@@ -38,8 +53,19 @@ const teams = [
                 funFact: "I enjoy building websites."
             },
             {
-                id: "person4",
-                name: "Person 4",
+                id: "Rylee",
+                name: "Rylee",
+                role: "UI/UX Designer",
+                major: "Graphic Design",
+                graduationYear: 2028,
+                image: "",
+                links: [],
+                quote: "Design is everywhere!",
+                funFact: "I love drawing."
+            },
+            {
+                id: "Jaslynn",
+                name: "Jaslynn",
                 role: "UI/UX Designer",
                 major: "Graphic Design",
                 graduationYear: 2028,
@@ -52,11 +78,11 @@ const teams = [
     },
     {
         id: "team2",
-        name: "Placeholder 2",
+        name: "Logistics",
         members: [
             {
-                id: "person5",
-                name: "Person 5",
+                id: "Michael",
+                name: "Michael",
                 role: "Software Developer",
                 major: "Computer Science",
                 graduationYear: 2027,
@@ -66,30 +92,8 @@ const teams = [
                 funFact: "I enjoy building websites."
             },
             {
-                id: "person6",
-                name: "Person 6",
-                role: "UI/UX Designer",
-                major: "Graphic Design",
-                graduationYear: 2028,
-                image: "",
-                links: [],
-                quote: "Design is everywhere!",
-                funFact: "I love drawing."
-            },
-            {
-                id: "person7",
-                name: "Person 7",
-                role: "Software Developer",
-                major: "Computer Science",
-                graduationYear: 2027,
-                image: "",
-                links: [],
-                quote: "Be right back!",
-                funFact: "I enjoy building websites."
-            },
-            {
-                id: "person8",
-                name: "Person 8",
+                id: "Roman",
+                name: "Roman",
                 role: "UI/UX Designer",
                 major: "Graphic Design",
                 graduationYear: 2028,
@@ -102,11 +106,11 @@ const teams = [
     },
     {
         id: "team3",
-        name: "Placeholder 3",
+        name: "Design",
         members: [
             {
-                id: "person9",
-                name: "Person 9",
+                id: "Angel",
+                name: "Angel",
                 role: "Software Developer",
                 major: "Computer Science",
                 graduationYear: 2027,
@@ -116,8 +120,8 @@ const teams = [
                 funFact: "I enjoy building websites."
             },
             {
-                id: "person10",
-                name: "Person 10",
+                id: "Nora",
+                name: "Nora",
                 role: "UI/UX Designer",
                 major: "Graphic Design",
                 graduationYear: 2028,
@@ -127,8 +131,8 @@ const teams = [
                 funFact: "I love drawing."
             },
             {
-                id: "person11",
-                name: "Person 11",
+                id: "Jude",
+                name: "Jude",
                 role: "Software Developer",
                 major: "Computer Science",
                 graduationYear: 2027,
@@ -136,27 +140,16 @@ const teams = [
                 links: [],
                 quote: "Be right back!",
                 funFact: "I enjoy building websites."
-            },
-            {
-                id: "person12",
-                name: "Person 12",
-                role: "UI/UX Designer",
-                major: "Graphic Design",
-                graduationYear: 2028,
-                image: "",
-                links: [],
-                quote: "Design is everywhere!",
-                funFact: "I love drawing."
             }
         ]
     },
     {
         id: "team4",
-        name: "Placeholder 4",
+        name: "Marketing",
         members: [
             {
-                id: "person13",
-                name: "Person 13",
+                id: "Mastronardi",
+                name: "Mastronardi",
                 role: "Software Developer",
                 major: "Computer Science",
                 graduationYear: 2027,
@@ -166,8 +159,8 @@ const teams = [
                 funFact: "I enjoy building websites."
             },
             {
-                id: "person14",
-                name: "Person 14",
+                id: "Amanda",
+                name: "Amanda",
                 role: "UI/UX Designer",
                 major: "Graphic Design",
                 graduationYear: 2028,
@@ -177,8 +170,8 @@ const teams = [
                 funFact: "I love drawing."
             },
             {
-                id: "person15",
-                name: "Person 15",
+                id: "Jaylen",
+                name: "Jaylen",
                 role: "Software Developer",
                 major: "Computer Science",
                 graduationYear: 2027,
@@ -186,27 +179,16 @@ const teams = [
                 links: [],
                 quote: "Be right back!",
                 funFact: "I enjoy building websites."
-            },
-            {
-                id: "person16",
-                name: "Person 16",
-                role: "UI/UX Designer",
-                major: "Graphic Design",
-                graduationYear: 2028,
-                image: "",
-                links: [],
-                quote: "Design is everywhere!",
-                funFact: "I love drawing."
             }
         ]
     },
     {
         id: "team5",
-        name: "Placeholder 5",
+        name: "Sponsership",
         members: [
             {
-                id: "person17",
-                name: "Person 17",
+                id: "Spencer",
+                name: "Spencer",
                 role: "Software Developer",
                 major: "Computer Science",
                 graduationYear: 2027,
@@ -216,30 +198,8 @@ const teams = [
                 funFact: "I enjoy building websites."
             },
             {
-                id: "person18",
-                name: "Person 18",
-                role: "UI/UX Designer",
-                major: "Graphic Design",
-                graduationYear: 2028,
-                image: "",
-                links: [],
-                quote: "Design is everywhere!",
-                funFact: "I love drawing."
-            },
-            {
-                id: "person19",
-                name: "Person 19",
-                role: "Software Developer",
-                major: "Computer Science",
-                graduationYear: 2027,
-                image: "",
-                links: [],
-                quote: "Be right back!",
-                funFact: "I enjoy building websites."
-            },
-            {
-                id: "person20",
-                name: "Person 20",
+                id: "Rueben",
+                name: "Rueben",
                 role: "UI/UX Designer",
                 major: "Graphic Design",
                 graduationYear: 2028,
@@ -252,11 +212,11 @@ const teams = [
     },
     {
         id: "team6",
-        name: "Placeholder 6",
+        name: "Tech",
         members: [
             {
-                id: "person21",
-                name: "Person 21",
+                id: "Jay",
+                name: "Jay",
                 role: "Software Developer",
                 major: "Computer Science",
                 graduationYear: 2027,
@@ -266,8 +226,8 @@ const teams = [
                 funFact: "I enjoy building websites."
             },
             {
-                id: "person22",
-                name: "Person 22",
+                id: "Alex",
+                name: "Alex",
                 role: "UI/UX Designer",
                 major: "Graphic Design",
                 graduationYear: 2028,
@@ -277,8 +237,8 @@ const teams = [
                 funFact: "I love drawing."
             },
             {
-                id: "person23",
-                name: "Person 23",
+                id: "Jackson",
+                name: "Jackson",
                 role: "Software Developer",
                 major: "Computer Science",
                 graduationYear: 2027,
@@ -288,8 +248,8 @@ const teams = [
                 funFact: "I enjoy building websites."
             },
             {
-                id: "person24",
-                name: "Person 24",
+                id: "Rehan",
+                name: "Rehan",
                 role: "UI/UX Designer",
                 major: "Graphic Design",
                 graduationYear: 2028,
@@ -310,7 +270,18 @@ const teams = [
                         ],
                 quote: "Design is everywhere!",
                 funFact: "I love drawing."
-            }
+            },
+            {
+                id: "Ruhan",
+                name: "Ruhan",
+                role: "Software Developer",
+                major: "Computer Science",
+                graduationYear: 2027,
+                image: "",
+                links: [],
+                quote: "Be right back!",
+                funFact: "I enjoy building websites."
+            },
         ]
     }
 ];
