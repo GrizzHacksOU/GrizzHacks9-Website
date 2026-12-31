@@ -1,3 +1,67 @@
-.hm-body { display: flex; }
-.hm-left { width: 220px; flex-shrink: 0; }
-.hm-page { flex: 1; }
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: white;
+  font: 12pt/1.4 'Times New Roman', Times, serif;
+  background-color: black;
+  background-image:
+    radial-gradient(circle at 23px 61px, white 1px, transparent 2px),
+    radial-gradient(circle at 88px 34px, #adaee7 1px, transparent 2px),
+    radial-gradient(circle at 150px 97px, #f7d7f7 1px, transparent 2px),
+    radial-gradient(circle at 119px 251px, white 1.5px, transparent 3px);
+  background-size: 157px 179px, 211px 193px, 263px 227px, 379px 353px;
+}
+
+.hero { padding-top: 24px; text-align: center; }
+.hero h1 {
+  margin: 0 0 20px;
+  font: 400 clamp(14pt, 5vw, 30pt) 'Press Start 2P', monospace;
+  color: #fcf0ac;
+}
+
+.hm-body { display: flex; gap: 24px; max-width: 1000px; margin: 0 auto; padding: 16px; }
+.hm-left { width: 200px; flex-shrink: 0; }
+.hm-page { flex: 1; min-width: 0; overflow-wrap: break-word; }
+
+button {
+  padding: 4px 0;
+  font: inherit;
+  font-size: 14pt;
+  text-align: left;
+  color: #00e6ef;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+button:hover { text-decoration: underline; }
+button.active { color: #fcf0ac; }
+
+.hm-list { margin: 8px 0; padding: 0; list-style: none; }
+
+h2 { margin: 0; font-family: inherit; font-size: 20pt; line-height: 1.2; color: #ff4a88; }
+.hm-heading { padding-bottom: 8px; border-bottom: 1px solid #adaee7; color: #fcf0ac; }
+hr { border: 0; border-top: 1px solid #adaee7; }
+a { color: #00e6ef; }
+
+@media (max-width: 600px) {
+  .hero { padding-top: 12px; }
+  .hero h1 { margin-bottom: 12px; }
+  .hm-body { flex-direction: column; gap: 12px; padding: 12px; }
+  .hm-left { width: 100%; }
+  .hm-list { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 4px 0 0; }
+  .hm-heading { padding-bottom: 4px; }
+  h2 { font-size: 16pt; }
+}
+
+/* the shell opens windows at 320x240, so save space when it's that short */
+@media (max-width: 600px) and (max-height: 300px) {
+  .hero { padding-top: 8px; }
+  .hero h1 { margin-bottom: 0; }
+  .hm-body { gap: 4px; padding-top: 6px; }
+  .hm-heading { padding-bottom: 0; }
+  .hm-list { margin-top: 0; }
+  button { padding: 2px 0; }
+  hr { margin: 2px 0; }
+  p { margin: 6px 0; }
+}

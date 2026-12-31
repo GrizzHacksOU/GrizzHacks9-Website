@@ -5,6 +5,9 @@
 // votes get saved in the browser using those ids, so if u rename them peoples votes
 // will either disappear or end up on the wrong post. adding new ones is fine
 
+// the invite link, used in a few answers. if it ever changes just change it here
+const DISCORD = '<a href="https://discord.gg/qzVcNNkr6x" target="_blank" rel="noopener">discord</a>';
+
 const USERS = {
   GrizzAdmin: {
     name: 'GrizzAdmin',
@@ -272,8 +275,8 @@ const THREADS = [
     date: '2004-02-03 15:30',
     votes: 6,
     question: 'none of my friends can make it. can i still come??',
-    quick: 'You can find a team on our discord, or compete by yourself.',
-    answer: 'We will have a dedicated channel in the discord for group formation. You <i>are</i> allowed to compete ' +
+    quick: 'You can find a team on our ' + DISCORD + ', or compete by yourself.',
+    answer: 'We will have a dedicated channel in the ' + DISCORD + ' for group formation. You <i>are</i> allowed to compete ' +
       'by yourself but we encourage hacking with a team!',
     answerDate: '2004-02-03 17:42',
     answerVotes: 19,
@@ -293,7 +296,7 @@ const THREADS = [
     question: 'my whole LAN clan wants in. whats the max?',
     quick: '1-4 people.',
     answer: 'Each team may have 1-4 participants. If you don\'t have a team, you can participate solo or join a team ' +
-      'looking for an extra member. There will be a dedicated channel in our discord for team formation.',
+      'looking for an extra member. There will be a dedicated channel in our ' + DISCORD + ' for team formation.',
     answerDate: '2004-02-05 21:03',
     answerVotes: 18,
     edited: false,
@@ -427,26 +430,6 @@ const THREADS = [
       'accounted for.',
     answerDate: '2004-03-10 12:30',
     answerVotes: 37,
-    edited: false,
-    replies: []
-  },
-  {
-    id: 'fasting',
-    category: 'during',
-    sticky: false,
-    locked: true,
-    title: 'What if I\'m fasting during the event?',
-    author: 'Neo_1999',
-    views: 377,
-    date: '2004-03-11 16:48',
-    votes: 6,
-    question: 'will i miss the meals?',
-    quick: 'We\'ll hold your meals. Message a coordinator on discord or email us.',
-    answer: 'We\'ve got you covered there too! We\'ll be saving meals until after sunset for those fasting during the ' +
-      'day, and offering an early breakfast before the fasting period resumes. If you need your meal held, ' +
-      'message one of the coordinators on discord or <a href="mailto:grizzhacks@oakland.edu">email us</a>!',
-    answerDate: '2004-03-11 17:20',
-    answerVotes: 19,
     edited: false,
     replies: []
   },
