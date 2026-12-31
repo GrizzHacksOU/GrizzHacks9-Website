@@ -1,8 +1,9 @@
 // Event Schedule app - plain JS, no build step.
 // Data lives in data.js (window.SCHEDULE).
 //
-// Testing tip: add ?now=2027-03-20T14:20 to the URL to pretend it's that
-// time (event time zone). The clock keeps ticking from there.
+// Testing tip: add ?now=2027-03-13T14:20 to the URL to pretend it's that
+// time (event time zone). The clock keeps ticking from there. For Sunday after
+// 2 AM, add the daylight-time offset: ?now=2027-03-14T14:20-04:00
 
 (function () {
     "use strict";
@@ -10,6 +11,7 @@
     const S = window.SCHEDULE;
     const TZ = S.timeZone;
     const HOUR_H = 48; // px per hour in Day view (matches --hour-h in app.css)
+    const NO_END_MS = 15 * 60000; // how long an event with no `end` counts as "now"
     const MIN_BLOCK_PX = 18; // shortest drawn event block
     const MIN_BLOCK_MIN = (MIN_BLOCK_PX / HOUR_H) * 60; // ...in minutes, for overlap layout
 
@@ -47,7 +49,7 @@
     const tzNameFmt = new Intl.DateTimeFormat("en-US", { timeZone: TZ, timeZoneName: "long" });
 
     const fmtTime = (d) => timeFmt.format(d);
-    const fmtRange = (ev) => `${fmtTime(ev.startD)} - ${fmtTime(ev.endD)}`;
+    const fmtRange = (ev) => (ev.end ? `${fmtTime(ev.startD)} - ${fmtTime(ev.endD)}` : fmtTime(ev.startD));
 
     function hourLabel(h) {
         const hr = h % 12 || 12;
@@ -93,13 +95,17 @@
 
     // ---------- data prep ----------
     const events = S.events
-        .map((ev) => ({ ...ev, startD: new Date(ev.start), endD: new Date(ev.end) }))
+        .map((ev) => {
+            const startD = new Date(ev.start);
+            return { ...ev, startD, endD: ev.end ? new Date(ev.end) : new Date(+startD + NO_END_MS) };
+        })
         .sort((a, b) => a.startD - b.startD || a.endD - b.endD);
     events.forEach((ev) => (ev.day = tzParts(ev.startD).date));
 
     const catOf = (ev) => S.categories[ev.category] || { label: ev.category, color: "#666" };
     const hackStart = new Date(S.hackingStarts);
     const hackEnd = new Date(S.hackingEnds);
+    const eventEnd = new Date(Math.max(...events.map((ev) => +ev.endD)));
 
     function liveState(t) {
         const current = events.filter((ev) => ev.startD <= t && t < ev.endD);
@@ -174,7 +180,10 @@
             html = [el("span", {}, "Hacking begins in"), el("span", { class: "big" }, fmtDuration(hackStart - t))];
         } else if (t < hackEnd) {
             label = "Hacking in progress";
-            html = [el("span", {}, "Submissions due in"), el("span", { class: "big" }, fmtDuration(hackEnd - t))];
+            html = [el("span", {}, "Hacking ends in"), el("span", { class: "big" }, fmtDuration(hackEnd - t))];
+        } else if (t < eventEnd) {
+            label = "Hacking is over";
+            html = [el("span", {}, "Event ends in"), el("span", { class: "big" }, fmtDuration(eventEnd - t))];
         } else {
             label = "Countdown";
             html = [el("span", {}, `${S.eventName} is over.`), el("br"), el("span", {}, "See you next year!")];
@@ -326,7 +335,7 @@
         const t = now();
         const { current, next } = liveState(t);
         $("status-now").textContent = current.length
-            ? `Now: ${current.map((ev) => `${ev.title} (until ${fmtTime(ev.endD)})`).join(", ")}`
+            ? `Now: ${current.map((ev) => (ev.end ? `${ev.title} (until ${fmtTime(ev.endD)})` : ev.title)).join(", ")}`
             : "Now: Nothing scheduled";
         $("status-next").textContent = next
             ? `Next: ${next.title} at ${fmtTime(next.startD)} (in ${fmtShortDuration(next.startD - t)})`

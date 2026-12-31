@@ -1,11 +1,9 @@
 import React, { useRef, useState } from "react";
 import { APPS } from "../data/apps";
-import type { Rectangle, WindowState } from "../types/windowState";
+import { MIN_HEIGHT, MIN_WIDTH, type Rectangle, type WindowState } from "../types/windowState";
 
 type Edge = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw";
 const EDGES: Edge[] = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
-const MIN_WIDTH = 320;
-const MIN_HEIGHT = 240;
 
 interface WindowProps {
     win: WindowState;
@@ -196,7 +194,7 @@ export default function Window({win, active, mobile, onFocus, onClose, onMove, o
                     onPointerUp={endResize}
                     onPointerCancel={endResize}
                 ></div>
-            ))};
+            ))}
         </div>
     );
 }

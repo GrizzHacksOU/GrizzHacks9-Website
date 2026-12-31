@@ -65,7 +65,7 @@ GrizzHacks9-Website/
         ├── vendor/xpcss/      XP.css (window chrome)
         ├── fonts/             self-hosted fonts + licenses
         ├── assets/            icons and images
-        └── styles/            tokens.css, fonts.css, crt.css
+        └── styles/            tokens.css, fonts.css, base.css, crt.css
 ```
 
 **Anything in `public/` is served from the site root.** `public/apps/faq/index.html` is at the URL `/apps/faq/index.html`. The word `public` should never appear in an URL.
@@ -76,11 +76,21 @@ GrizzHacks9-Website/
 
 1. **Copy the template.** Duplicate `public/apps/_template/` and rename the copy to your app's id: lowercase, no spaces (e.g. `public/apps/faq/`).
 
-2. **Build your page** in that folder's `index.html`, `app.css`, and `app.js`. Keep the XP.css link from the template exactly as it is:
+2. **Build your page** in that folder's `index.html`, `app.css`, and `app.js`. Keep the shared links from the template exactly as they are, in this order, with your own `app.css` last:
 
    ```html
-   <link rel="stylesheet" href="/shared/vendor/xpcss/XP.css" />
+   <link rel="stylesheet" href="/shared/styles/fonts.css" />
+   <link rel="stylesheet" href="/shared/styles/tokens.css" />
+   <link rel="stylesheet" href="/shared/styles/base.css" />
    ```
+
+   Apps don't load XP.css, so your own styles are never fighting it. If you want its tabs, dialogs, or buttons, add this above the shared links. The layer makes your CSS win over it:
+
+   ```html
+   <style>@import url("/shared/vendor/xpcss/XP.css") layer(xp);</style>
+   ```
+
+   For colors, use the roles in `tokens.css` (e.g. `var(--selection)`) instead of hex codes.
 
 3. **Test it on its own.** With `npm run dev` running, open `http://localhost:5173/apps/<your-id>/index.html` in a browser tab. If you see a copy of the whole desktop instead of your page, the path is wrong.
 
@@ -172,7 +182,7 @@ The site deploys to **Vercel** from `main`. Vercel detects Vite automatically. A
 
 | Vendor | Version | Source | License |
 |---|---|---|---|
-| XP.css | TODO | [npm: xp.css](https://www.npmjs.com/package/xp.css) | MIT |
+| XP.css | 0.2.6 | [npm: xp.css](https://www.npmjs.com/package/xp.css) | MIT |
 | Press Start 2P | via Fontsource | [Fontsource](https://fontsource.org/fonts/press-start-2p) | SIL OFL 1.1 |
 | Silkscreen | via Fontsource | [Fontsource](https://fontsource.org/fonts/silkscreen) | SIL OFL 1.1 |
 | IBM Plex Mono | via Fontsource | [Fontsource](https://fontsource.org/fonts/ibm-plex-mono) | SIL OFL 1.1 |

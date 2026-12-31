@@ -1,0 +1,27 @@
+body {
+    font-family: var(--font-body);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    font-synthesis: none;
+}
+
+h1 {
+    font-family: var(--font-label);
+    font-size: var(--fs-h1);
+    font-weight: 400;
+    line-height: var(--lh-h1);
+}
+
+h2 {
+    font-family: var(--font-mono);
+    font-size: var(--fs-h2);
+    font-weight: 700;
+    line-height: var(--lh-h2);
+}
+
+h3 {
+    font-family: var(--font-mono);
+    font-size: var(--fs-h3);
+    font-weight: 400;
+    line-height: var(--lh-h3);
+}

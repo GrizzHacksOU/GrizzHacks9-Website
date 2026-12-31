@@ -1,0 +1,56 @@
+:root {
+    /* Main palette */
+    --gh-lavender: #adaee7;
+    --gh-pale-pink: #f7d7f7;
+    --gh-black: #000000;
+    --gh-white: #ffffff;
+    --gh-coral: #f44f65;
+    --gh-hot-pink: #ff4a88;
+    --gh-cyan: #00e6ef;
+    --gh-teal: #007f9c;
+    --gh-cream: #fcf0ac;
+    --gh-deep-purple: #2d0d51;
+
+    /* Roles */
+    --titlebar-active: var(--gh-deep-purple);
+    --titlebar-active-text: var(--gh-white);
+    --titlebar-inactive: var(--gh-lavender);
+    --titlebar-inactive-text: var(--gh-deep-purple);
+    --titlebar-button-filter: hue-rotate(45deg);
+
+    --selection: var(--gh-hot-pink);
+    --selection-text: var(--gh-black);
+
+    --taskbar-bg: var(--gh-deep-purple);
+    --taskbar-text: var(--gh-white);
+    --start-bg: var(--gh-hot-pink);
+    --start-text: var(--gh-black);
+    --menu-bg: var(--gh-white);
+    --menu-text: var(--gh-black);
+
+    --desktop-bg: var(--gh-teal);
+    --desktop-text: var(--gh-white);
+    --desktop-wallpaper: none;
+
+    /* ── Type ── */
+    --font-title: "Press Start 2P", monospace;
+    --font-label: "Silkscreen", monospace;
+    --font-mono: "IBM Plex Mono", monospace;
+    --font-body: Tahoma, Verdana, sans-serif;
+
+    --fs-title: 36pt;
+    --fs-subtitle: 24pt;
+    --fs-h1: 20pt;
+    --fs-h2: 16pt;
+    --fs-h3: 14pt;
+    --fs-body: 12pt;
+    --fs-small: 10pt;
+    --fs-chrome: 14pt;
+
+    --lh-title: 1.4;
+    --lh-subtitle: 1.4;
+    --lh-h1: 1.8;
+    --lh-h2: 1.4;
+    --lh-h3: 1.4;
+    --lh-body: 1.6;
+}

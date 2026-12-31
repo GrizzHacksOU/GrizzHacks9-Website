@@ -13,12 +13,17 @@ body {
 
 .shell {
     display: grid;
+    grid-template-columns: minmax(0, 1fr); /* long titles must not widen the page */
     grid-template-rows: 1fr auto;
     height: 100dvh;
 }
 
 .desktop {
-    background: teal;
+    background-color: var(--desktop-bg);
+    background-image: var(--desktop-wallpaper);
+    background-size: cover;
+    background-position: center;
+    image-rendering: pixelated;
     position: relative;
     overflow: hidden;
     isolation: isolate;
@@ -27,8 +32,8 @@ body {
 .desktop-icons {
     display: grid;
     grid-auto-flow: column;
-    grid-template-rows: repeat(auto-fill, 76px);
-    grid-auto-columns: 76px;
+    grid-template-rows: repeat(auto-fill, 88px);
+    grid-auto-columns: 88px;
     gap: 4px;
     padding: 8px;
     height: 100%;
@@ -36,11 +41,6 @@ body {
 
 .desktop-icon {
     cursor: pointer;
-    background: none;
-    border: none;
-    box-shadow: none;
-    min-width: 0;
-    min-height: 0;
     padding: 4px;
     display: flex;
     flex-direction: column;
@@ -55,24 +55,10 @@ body {
 
 .shell.is-mobile .desktop-icons {
     grid-auto-flow: row;
-    grid-template-columns: repeat(auto-fill, 76px);
+    grid-template-columns: repeat(auto-fill, 88px);
     grid-template-rows: none;
-    grid-auto-rows: 76px;
+    grid-auto-rows: 88px;
     justify-content: center;
-}
-
-.shell.is-mobile .taskbar-tasks {
-    display: flex;
-    min-width: 0;
-    overflow-x: auto;
-}
-
-.shell.is-mobile .task-button {
-    flex: 1 1 0;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .shell.is-mobile .start-menu {
@@ -193,8 +179,7 @@ iframe {
 }
 
 .taskbar {
-    background: gray;
-    height: 30px;
+    height: 36px;
     display: flex;
     align-items: center;
     gap: 4px;
@@ -216,4 +201,273 @@ iframe {
 
 .taskbar-tasks {
     flex: 1;
+    display: flex;
+    gap: 4px;
+    min-width: 0;
+}
+
+/* ══ Theme ══
+   Colors come from the roles in /shared/styles/tokens.css. No hex codes here. */
+
+/* XP.css bevels every <button>. This matches the specificity of its :hover and
+   :active rules, so it also cancels those. Component rules below use three classes. */
+.shell button.desktop-icon,
+.shell button.start-button,
+.shell button.show-desktop-button,
+.shell button.task-button,
+.shell .start-menu button {
+    min-width: 0;
+    min-height: 0;
+    background: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    color: inherit;
+}
+
+/* XP's dotted focus box, for keyboard users only */
+.shell button:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.shell :focus-visible,
+.shell button:focus-visible {
+    outline: 1px dotted currentColor;
+    outline-offset: 2px;
+}
+
+/* These sit against an edge that would clip an outer outline */
+.shell .taskbar button:focus-visible,
+.shell .title-bar-controls button:focus-visible {
+    outline-offset: -4px;
+}
+
+/* ── Windows ── */
+
+.window-layer > .window {
+    padding: 0 3px 3px;
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--titlebar-active), black 30%),
+        inset 0 0 0 3px var(--titlebar-active);
+}
+
+.window-layer > .window:not(.is-active) {
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--titlebar-inactive), black 30%),
+        inset 0 0 0 3px var(--titlebar-inactive);
+}
+
+.window-layer > .window .title-bar {
+    margin: 0 -3px; /* cover the frame's side padding */
+    background: linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--titlebar-active), white 35%),
+        var(--titlebar-active) 15%,
+        var(--titlebar-active) 85%,
+        color-mix(in srgb, var(--titlebar-active), black 25%)
+    );
+    border-color: var(--titlebar-active);
+    color: var(--titlebar-active-text);
+    text-shadow: none;
+    font-family: var(--font-label);
+    font-size: var(--fs-chrome);
+    line-height: 1;
+    height: auto;
+    min-height: 28px;
+}
+
+.window-layer > .window:not(.is-active) .title-bar {
+    background: var(--titlebar-inactive);
+    border-color: var(--titlebar-inactive);
+    color: var(--titlebar-inactive-text);
+}
+
+.window-layer > .window .title-bar-text {
+    margin-right: 8px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: inherit; /* XP.css hardcodes white */
+    font-weight: 400;
+}
+
+.window-layer > .window .title-bar-controls {
+    flex-shrink: 0;
+}
+
+.window-layer > .window .title-bar-controls button {
+    color: inherit;
+}
+
+/* Close is red-orange in XP.css; the hue shift would turn it olive */
+.window-layer > .window .title-bar-controls button:not([aria-label="Close"]) {
+    filter: var(--titlebar-button-filter);
+}
+
+.window-layer > .window .window-body {
+    position: relative; /* keeps .focus-shield off the title bar */
+    margin: 0;
+}
+
+.window-layer iframe {
+    border: 0;
+}
+
+.window-layer > .window.is-maximized,
+.window-layer > .window.is-maximized .title-bar {
+    border-radius: 0;
+}
+
+/* ── Desktop icons ── */
+
+.shell .desktop-icons .desktop-icon {
+    color: var(--desktop-text);
+    font-family: var(--font-body);
+    font-size: var(--fs-small);
+    line-height: 1.2;
+}
+
+.desktop-icon span {
+    padding: 0 2px;
+    text-shadow: 1px 1px var(--gh-black);
+}
+
+.desktop-icon.is-selected span {
+    background: var(--selection);
+    color: var(--selection-text);
+    text-shadow: none;
+}
+
+/* ── Taskbar ── */
+
+.taskbar {
+    background: linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--taskbar-bg), white 35%),
+        var(--taskbar-bg) 15%,
+        var(--taskbar-bg) 85%,
+        color-mix(in srgb, var(--taskbar-bg), black 25%)
+    );
+    color: var(--taskbar-text);
+    line-height: 1;
+}
+
+.shell .taskbar .start-button,
+.shell .taskbar .show-desktop-button,
+.shell .taskbar .task-button {
+    flex-shrink: 0;
+    font-family: var(--font-label);
+    font-size: var(--fs-chrome);
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.shell .taskbar .start-button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    padding: 0 14px 0 8px;
+    background: linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--start-bg), white 35%),
+        var(--start-bg) 15%,
+        var(--start-bg) 85%,
+        color-mix(in srgb, var(--start-bg), black 25%)
+    );
+    border-radius: 0 12px 12px 0;
+    color: var(--start-text);
+}
+
+.shell .taskbar .start-button:hover {
+    filter: brightness(1.1);
+}
+
+.shell .taskbar .start-button[aria-expanded="true"] {
+    filter: brightness(0.9);
+}
+
+.shell .taskbar .show-desktop-button,
+.shell .taskbar .task-button {
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--titlebar-inactive);
+}
+
+.shell .taskbar .task-button {
+    flex: 0 1 200px;
+    min-width: 0;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+}
+
+.shell .taskbar .show-desktop-button:hover,
+.shell .taskbar .task-button:hover {
+    background: color-mix(in srgb, var(--taskbar-bg), white 20%);
+}
+
+.shell .taskbar .task-button.is-active {
+    background: var(--selection);
+    box-shadow: inset 1px 1px 2px color-mix(in srgb, var(--selection), black 50%);
+    color: var(--selection-text);
+}
+
+.shell .taskbar .task-button.is-minimized {
+    opacity: 0.7;
+}
+
+.taskbar-tray {
+    flex-shrink: 0;
+    padding: 0 8px;
+}
+
+.taskbar-clock {
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+    white-space: nowrap;
+}
+
+/* ── Start menu ── */
+
+.start-menu {
+    background: var(--menu-bg);
+    border: 2px solid var(--taskbar-bg);
+    color: var(--menu-text);
+}
+
+.start-menu ul {
+    list-style: none;
+    margin: 0;
+    padding: 2px;
+}
+
+.shell .taskbar .start-menu button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 12px 6px 8px;
+    font-family: var(--font-label);
+    font-size: var(--fs-chrome);
+    text-align: left;
+}
+
+.shell .taskbar .start-menu button:hover,
+.shell .taskbar .start-menu button:focus-visible {
+    background: var(--selection);
+    color: var(--selection-text);
+}
+
+.start-menu img {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+/* ── Phone width ── */
+
+.shell.is-mobile .taskbar .task-button {
+    flex: 1 1 0;
 }

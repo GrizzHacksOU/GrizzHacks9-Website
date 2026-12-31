@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import type { Rectangle, WindowState } from "./shell/types/windowState";
+import { useEffect, useRef, useState } from "react";
+import { MIN_HEIGHT, MIN_WIDTH, type Rectangle, type WindowState } from "./shell/types/windowState";
 import Window from "./shell/components/Window";
 import DesktopIcons from "./shell/components/DesktopIcons";
 import StartButton from "./shell/components/StartButton";
@@ -9,6 +9,10 @@ import Clock from "./shell/components/Clock";
 import { useMediaQuery } from "./shell/hooks/useMediaQuery";
 
 const MOBILE_QUERY = "(max-width: 640px)";
+const DEFAULT_WIDTH = 800;
+const DEFAULT_HEIGHT = 800;
+const OPEN_X = 104; // clears the first column of icons
+const OPEN_Y = 40;
 
 function getTopZ(windows: WindowState[]): number {
     return Math.max(0, ...windows.map((win) => win.z))
@@ -19,6 +23,7 @@ function Shell() {
     const activeZ = getTopZ(windows.filter((win) => !win.minimized));
     const [startOpen, setStartOpen] = useState(false);
     const isMobile = useMediaQuery(MOBILE_QUERY);
+    const desktopRef = useRef<HTMLElement>(null);
 
     useEffect(() => {
         if (!startOpen) return;
@@ -36,6 +41,12 @@ function Shell() {
     }, [startOpen]);
 
     function openApp(appID: string) {
+        // Open at the default size, or smaller if the desktop can't fit it
+        const deskWidth = desktopRef.current?.clientWidth ?? 0;
+        const deskHeight = desktopRef.current?.clientHeight ?? 0;
+        const width = Math.max(MIN_WIDTH, Math.min(DEFAULT_WIDTH, deskWidth - OPEN_X));
+        const height = Math.max(MIN_HEIGHT, Math.min(DEFAULT_HEIGHT, deskHeight - OPEN_Y));
+
         setWindows((prev) => {
             const nextZ = getTopZ(prev) + 1;
 
@@ -46,10 +57,10 @@ function Shell() {
             const offset = prev.length * 24;
             return [...prev, {
                 appID,
-                x: 80 + offset,
-                y: 40 + offset,
-                width: 320,
-                height: 240,
+                x: Math.max(0, Math.min(OPEN_X + offset, deskWidth - width)),
+                y: Math.max(0, Math.min(OPEN_Y + offset, deskHeight - height)),
+                width,
+                height,
                 z: nextZ,
                 minimized: false,
                 maximized: false
@@ -152,7 +163,7 @@ function Shell() {
 
     return (
         <div className={isMobile ? "shell is-mobile" : "shell"}>
-            <main className="desktop">
+            <main className="desktop" ref={desktopRef}>
                 <DesktopIcons
                     onOpenApp={openApp}
                     mobile={isMobile}
