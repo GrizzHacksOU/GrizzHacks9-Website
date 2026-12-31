@@ -10,17 +10,21 @@ const durationLabel = document.getElementById("duration");
 const trackList = document.getElementById("trackList");
 const lyricsDisplay = document.getElementById("lyricsDisplay")
 const cd = document.getElementById("cd")
+const cover = document.getElementById("cover")
 
 /* Track list */
-const tracks = [
-    {title: "01_beginner.mp3",     src: "song_stuff/01_beginner.mp3",       artist: "Sponsor",  lyrics: "song_stuff/01_beginner.txt"},
-    {title: "02_social_good.mp3",  src: "song_stuff/02_social_good.mp3",    artist: "Sponsor",  lyrics: "song_stuff/02_social_good.txt"},
-    {title: "03_fintech.mp3",      src: "song_stuff/03_fintech.mp3",        artist: "Sponsor",  lyrics: "song_stuff/03_fintech.txt"}
-];
+const tracks = ["00_TBA", "00_TBA", "00_TBA"].map(name => ({
+    title:  `${name}.mp3`,
+    artist: "TBA",
+
+    src:    `song_stuff/${name}.mp3`,
+    lyrics: `song_stuff/${name}.txt`,
+    cover:  `song_stuff/${name}.png`
+}));
 
 
 
-/* ==== FUNCTIONS ==== */
+/* ==== HELPER FUNCTIONS ==== */
 
 /**
  * Return the current step with cycling taken into consideration
@@ -34,6 +38,29 @@ function cycle(current, length, step=0) {
 }
 
 /**
+ * Format seconds into readable timestamp 
+ * @param {number} seconds duration in seconds
+ * @returns a string of the formatted timestamp
+ */
+function timeStamp(seconds) {
+    const minute = Math.floor(seconds / 60);
+    const second = Math.floor(seconds % 60);
+    return `${minute}:${second < 10 ? '0' : ''}${second}`; // if <10 seconds, add a 0 before the sec, otherwise add nun
+}
+
+/**
+ * Restart the CD spin from its original position
+ */
+function restartCdSpin() {
+    cd.classList.remove("spinning");
+    void cd.offsetWidth; // forces the browser to register the removal
+    cd.classList.add("spinning");
+}
+
+
+/* ==== MAIN FUNCTIONS ==== */
+
+/**
  * Play the next track in the playlist or the desired track
  * @param {number} index [number=currentIndex+1] index of the desired track
  */
@@ -43,8 +70,16 @@ function loadTrack(index = currentIndex+1) {
     // Get next track on
     let currentTrack = tracks[currentIndex];
     audio.src = currentTrack.src;
+    cover.src = currentTrack.cover;
+        cover.hidden = false;
+        cd.hidden = false;
+        restartCdSpin();
     setTrackTitle(currentTrack.title);
     progressTracker.style.left = "0%";
+
+    // Set chosen background color
+    trackList.querySelector(".playing")?.classList.remove("playing"); // remove whichever is holding playing if any
+    trackList.children[currentIndex].querySelector("button").classList.add("playing");
 
     // Set lyrics
     fetch(currentTrack.lyrics)
@@ -62,24 +97,14 @@ function loadTrack(index = currentIndex+1) {
 
 
 /**
- * Format seconds into readable timestamp 
- * @param {number} seconds duration in seconds
- * @returns a string of the formatted timestamp
- */
-function timeStamp(seconds) {
-    const minute = Math.floor(seconds / 60);
-    const second = Math.floor(seconds % 60);
-    return `${minute}:${second < 10 ? '0' : ''}${second}`; // if <10 seconds, add a 0 before the sec, otherwise add nun
-}
-
-/**
  * Render the trackList
  */
 function renderTrackList() {
-    trackList.replaceChildren();
+    trackList.replaceChildren(); // clear list
     
     tracks.forEach((track, index) => {
         const li = document.createElement("li");
+        
         const btn = document.createElement("button")
         btn.addEventListener('click', () => loadTrack(index));
 
@@ -105,7 +130,7 @@ function renderTrackList() {
 // Set duration label for trackList
 tracks.forEach((track) => {
     const probe = new Audio(track.src);
-    probe.addEventListener("loadedmetadata", () => {
+    probe.addEventListener('loadedmetadata', () => {
         track.duration = probe.duration;
         renderTrackList();
     });
@@ -169,6 +194,7 @@ new ResizeObserver(() => {
 }).observe(trackTitle.parentElement);
 
 
+
 /* ==== AUDIO PLAYER LOGIC ==== */
 
 // Set duration label according to track
@@ -216,10 +242,9 @@ prevBtn.addEventListener('click', () => {
         loadTrack(currentIndex-1);
     } else {
         audio.currentTime = 0;
+        audio.play();
+        restartCdSpin();
     }
-    cd.classList.remove("spinning");
-    void cd.offsetWidth;
-    cd.classList.add("spinning");
 })
 
 // Play button logic
@@ -227,21 +252,18 @@ playBtn.addEventListener('click', () => {
     if (audio.paused) {audio.play();}
     else              {audio.pause()};
 });
+
 audio.addEventListener('play', () => {
     playBtn.textContent = '❚❚'; // Btn text changes based on audio's status
     startTitleScroll();         // title scrolls again from the original position
     cd.classList.add("spinning");
 });
+
 audio.addEventListener('pause', () => {
     playBtn.textContent = '▶';
     if (titleAnimation) titleAnimation.cancel(); // snap back to original position and stop
-    cd.classList.remove("spinning");
+    cd.classList.remove("spinning")
 });
 
 // Next button logic
-nextBtn.addEventListener('click', () => {
-    loadTrack();
-    cd.classList.remove("spinning");
-    void cd.offsetWidth;
-    cd.classList.add("spinning");
-})
+nextBtn.addEventListener('click', () => loadTrack());
