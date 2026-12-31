@@ -282,6 +282,17 @@ const teams = [
                 quote: "Be right back!",
                 funFact: "I enjoy building websites."
             },
+            {
+                id: "Aditya",
+                name: "Aditya",
+                role: "Software Developer",
+                major: "Computer Science",
+                graduationYear: 2027,
+                image: "",
+                links: [],
+                quote: "Be right back!",
+                funFact: "I enjoy building websites."
+            }
         ]
     }
 ];
