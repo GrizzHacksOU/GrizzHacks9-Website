@@ -28,6 +28,15 @@
     font-display: swap;
 }
 
+@font-face {
+    font-family: "IBM Plex Mono";
+    src: url("/shared/fonts/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff")
+         format("woff");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
 
 * {
     box-sizing: border-box;
@@ -37,7 +46,7 @@ body {
     margin: 0;
     padding: 8px;
     background-color: var(--bg-main);
-    font-family: Tahoma, Verdana, Arial, sans-serif;
+    font-family: "IBM Plex Mono", Verdana, Arial, sans-serif;
     font-size: 12px;
     color: var(--text-main);
 }
@@ -93,7 +102,7 @@ body {
 }
 
 #profileName {
-    font-size: 16px;
+    font-size: 18px;
     color: var(--primary-dark);
     margin: 0 0 6px;
 }
@@ -118,7 +127,8 @@ body {
 .profile-section h2 {
     margin: 0;
     padding: 4px 6px;
-    font-size: 11px;
+    font-size: 8px;
+    font-family: "Press Start 2p";
     color: var(--text-link);
     background: linear-gradient(
         to bottom,
@@ -191,6 +201,6 @@ a:focus-visible {
     }
 
     #profileName {
-        font-size: 14px;
+        font-size: 16px;
     }
 }
