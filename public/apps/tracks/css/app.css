@@ -50,7 +50,7 @@ img {
 #albumCoverBox {
     height: 60%;
     box-sizing: border-box;
-    border: thin dashed black;
+    /* border: thin dashed black; */
     container-type: size;
     
     display: flex;
@@ -59,7 +59,7 @@ img {
 }
 #albumCover {
     box-sizing: border-box;
-    border: thin dashed black;
+    /* border: thin dashed black; */
     width: fit-content;
 
     display: flex;
