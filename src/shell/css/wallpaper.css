@@ -1,0 +1,99 @@
+/* Synthwave desktop background. Colors come from /shared/styles/tokens.css. */
+
+.wallpaper {
+    --horizon: 55%;
+    --night: color-mix(in srgb, var(--gh-deep-purple), var(--gh-black) 85%);
+
+    position: fixed;
+    inset: 0;
+    z-index: 0; /* icons and windows sit above, see shell.css */
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.wallpaper > * {
+    position: absolute;
+}
+
+/* ── Sky ── */
+
+.wallpaper__sky {
+    inset: 0;
+    background: linear-gradient(
+        to bottom,
+        var(--night),
+        var(--gh-deep-purple) var(--horizon),
+        var(--night)
+    );
+}
+
+.wallpaper__stars {
+    inset: 0 0 auto;
+    height: var(--horizon);
+}
+
+.wallpaper__stars span {
+    position: absolute;
+    background: var(--gh-white);
+}
+
+/* ── Mountains ── */
+
+.wallpaper__mountains {
+    left: 0;
+    bottom: calc(100% - var(--horizon)); /* stands on the horizon */
+    width: 100%;
+    height: 15%;
+    filter: drop-shadow(0 0 6px var(--gh-hot-pink));
+}
+
+.wallpaper__ridge {
+    fill: var(--night);
+    stroke: var(--gh-hot-pink);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke; /* the SVG is stretched, the line isn't */
+}
+
+.wallpaper__ridge--back {
+    stroke: color-mix(in srgb, var(--gh-hot-pink), var(--gh-deep-purple) 50%);
+}
+
+/* ── Floor ── */
+
+.wallpaper__floor {
+    inset: var(--horizon) 0 0;
+    perspective: 300px;
+    perspective-origin: 50% 0;
+    mask-image: linear-gradient(to bottom, transparent, black 30%);
+}
+
+.wallpaper__grid {
+    --line: color-mix(in srgb, var(--gh-lavender) 60%, transparent);
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 300%;
+    background:
+        repeating-linear-gradient(to right, var(--line) 0 2px, transparent 2px 40px),
+        repeating-linear-gradient(to bottom, var(--line) 0 2px, transparent 2px 40px);
+    transform: rotateX(75deg);
+    transform-origin: top;
+}
+
+/* ── Logo ── */
+
+.wallpaper__logo {
+    top: 26%;
+    left: 50%;
+    width: max(50vw, min(80vw, 360px)); /* half the screen, or 80% on phones */
+    translate: -50% -50%;
+}
+
+/* Phone width: sit between the icon rows and the peaks */
+@media (max-width: 640px) {
+    .wallpaper__logo {
+        top: 36%;
+    }
+}

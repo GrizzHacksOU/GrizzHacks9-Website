@@ -4,6 +4,7 @@ import Window from "./shell/components/Window";
 import DesktopIcons from "./shell/components/DesktopIcons";
 import StartButton from "./shell/components/StartButton";
 import { APPS } from "./shell/data/apps";
+import Wallpaper from "./shell/components/Wallpaper";
 import StartMenu from "./shell/components/StartMenu";
 import Clock from "./shell/components/Clock";
 import { useMediaQuery } from "./shell/hooks/useMediaQuery";
@@ -164,6 +165,7 @@ function Shell() {
     return (
         <div className={isMobile ? "shell is-mobile" : "shell"}>
             <main className="desktop" ref={desktopRef}>
+                <Wallpaper />
                 <DesktopIcons
                     onOpenApp={openApp}
                     mobile={isMobile}

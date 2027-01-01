@@ -29,7 +29,10 @@ body {
     isolation: isolate;
 }
 
+/* Desktop layers: wallpaper 0, icons 1, CRT overlay 2 (crt.css), windows 3 */
 .desktop-icons {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-auto-flow: column;
     grid-template-rows: repeat(auto-fill, 88px);
@@ -67,6 +70,7 @@ body {
 
 .window-layer {
     position: absolute;
+    z-index: 3;
     inset: 0;
     pointer-events: none;
 }

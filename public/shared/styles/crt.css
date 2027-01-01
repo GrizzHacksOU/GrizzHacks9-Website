@@ -1,10 +1,10 @@
-/* A slight CRT look for the shell: faint scanlines and a soft vignette.
+/* A CRT look for the shell: visible scanlines and a vignette.
    Only the shell's index.html links this file, and app contents are never covered.
 
-   Light sensitivity: keep it static and faint. No flicker, no moving lines, no flashing. */
+   Light sensitivity: keep it static. No flicker, no moving lines, no flashing. */
 :root {
-    --crt-lines: 10%;    /* scanline darkness; 0% turns them off */
-    --crt-vignette: 18%; /* darkness at the desktop's corners; 0% turns it off */
+    --crt-lines: 30%;    /* scanline darkness; 0% turns them off */
+    --crt-vignette: 28%; /* darkness at the desktop's corners; 0% turns it off */
 
     --crt-scanlines: repeating-linear-gradient(
         to bottom,
@@ -31,6 +31,7 @@
 }
 
 .desktop::before {
+    z-index: 2; /* over the wallpaper and icons, under the windows */
     background:
         radial-gradient(
             ellipse at center,
