@@ -1,0 +1,56 @@
+/* A slight CRT look for the shell: faint scanlines and a soft vignette.
+   Only the shell's index.html links this file, and app contents are never covered.
+
+   Light sensitivity: keep it static and faint. No flicker, no moving lines, no flashing. */
+:root {
+    --crt-lines: 10%;    /* scanline darkness; 0% turns them off */
+    --crt-vignette: 18%; /* darkness at the desktop's corners; 0% turns it off */
+
+    --crt-scanlines: repeating-linear-gradient(
+        to bottom,
+        transparent 0 2px,
+        color-mix(in srgb, var(--gh-black) var(--crt-lines), transparent) 2px 4px
+    );
+}
+
+.window-layer > .window .title-bar {
+    position: relative; /* holds its overlay below */
+}
+
+/* Clicks pass straight through. The desktop uses ::before so windows stay on top of it. */
+.desktop::before,
+.title-bar::after,
+.taskbar::after,
+.start-menu::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--crt-scanlines) fixed; /* fixed: lines match up across the whole screen */
+    pointer-events: none;
+}
+
+.desktop::before {
+    background:
+        radial-gradient(
+            ellipse at center,
+            transparent 60%,
+            color-mix(in srgb, var(--gh-black) var(--crt-vignette), transparent)
+        ),
+        var(--crt-scanlines) fixed;
+}
+
+/* Stripes stand out much more on white, so go lighter behind the menu text */
+.start-menu::after {
+    opacity: 0.4;
+}
+
+/* Off for anyone who asks their system for more contrast */
+@media (prefers-contrast: more), (forced-colors: active) {
+    .desktop::before,
+    .title-bar::after,
+    .taskbar::after,
+    .start-menu::after {
+        display: none;
+    }
+}
