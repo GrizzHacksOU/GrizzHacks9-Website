@@ -25,5 +25,13 @@ export {
     sendPasswordResetEmail,
     signOut,
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+export {
+    doc,
+    getDoc,
+    setDoc,
+    updateDoc,
+    serverTimestamp,
+    deleteField,
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 export const auth = getAuth(app);
 export const database = getFirestore(app);

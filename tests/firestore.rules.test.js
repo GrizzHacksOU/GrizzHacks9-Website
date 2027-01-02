@@ -328,6 +328,13 @@ describe("answers", () => {
         await assertSucceeds(create(submission({ answers })));
     });
 
+    test("the app sends exactly the fields the rules allow", () => {
+        const source = readFileSync(new URL("../public/apps/register/scripts/application.js", import.meta.url), "utf8");
+        const list = source.match(/const ANSWER_FIELDS = \[([^\]]*)\]/)[1];
+        const fields = [...list.matchAll(/"(\w+)"/g)].map((match) => match[1]);
+        expect(fields.sort()).toEqual(Object.keys(BLANK_ANSWERS).sort());
+    });
+
     test("the form's maxlength attributes match the rules", () => {
         const html = readFileSync(new URL("../public/apps/register/index.html", import.meta.url), "utf8");
         const inputs = [...html.matchAll(/v-model\.trim="formData\.(\w+)" maxlength="(\d+)"/g)];

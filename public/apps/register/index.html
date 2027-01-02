@@ -125,7 +125,9 @@
     .auth-body                              { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 18px 19px 14px; }
     .auth-message                           { min-height: 17px; margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
     .auth-buttons                           { flex-wrap: wrap; }
-    #form-message:empty                     { display: none; }
+    #form-message                           { font-size: 10px; line-height: 1.45; }
+    #form-message:empty, #form-message:not(:empty) + .footer-note { display: none; }
+    .closed-note                            { margin: 0 0 16px; }
     #vueApp .form-row input[readonly]:not(.file-value) { background: var(--win-face); }
 
     /* Responsive Layout */
@@ -152,6 +154,8 @@
       .review-row                             { flex-direction: column; gap: 2px; }
       .review-row dt                          { width: auto; flex: none; font-weight: bold; }
       .footer-note                            { display: none; }
+      .wizard-footer                          { flex-wrap: wrap; }
+      #form-message                           { flex: 1 1 0; }
       .wizard-title                           { font-size: 13px; }
       .hero-icon-container svg                { width: 74px; }
       .hero-caption                           { left: 111px; }
@@ -210,7 +214,7 @@
           </fieldset>
           <p class="page-text">The application asks for your contact information, background, education, event preferences, and why you want to attend. Online profiles and a resume are optional.</p>
           <p class="page-text">Select <strong>Next</strong> to get started. If you already have an account, you can log on from the next screen.</p>
-          <p class="quiet-text">This version is a preview. It does not submit your application yet.</p>
+          <p class="quiet-text">You can save a draft and come back to finish it later.</p>
         </div>
         <footer class="wizard-footer">
           <div class="button-group auth-buttons">
@@ -270,7 +274,24 @@
         </footer>
       </section>
 
-      <!-- SCREEN 4: Application form -->
+      <!-- SCREEN 4: Loading the saved application -->
+      <section id="loading-screen" class="wizard-surface" aria-labelledby="loading-title" hidden>
+        <header class="wizard-header">
+          <h1 id="loading-title" class="wizard-title">Loading Setup</h1>
+          <p class="wizard-description">Getting your saved application.</p>
+        </header>
+        <div class="auth-body">
+          <p id="loading-message" class="auth-message" aria-live="polite"></p>
+        </div>
+        <footer class="wizard-footer">
+          <div class="button-group auth-buttons">
+            <button type="button" id="btn-retry" class="wizard-button primary" hidden>Retry</button>
+            <button type="button" id="btn-loading-log-off" class="wizard-button">Log off</button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- SCREEN 5: Application form -->
       <section id="form-screen" class="wizard-surface" aria-label="Application form" hidden>
 
       <header class="wizard-header">
@@ -283,6 +304,8 @@
       </header>
 
       <div class="wizard-body">
+        <p v-if="!registrationOpen" class="review-note closed-note"><strong>Registration is closed.</strong> You can look over your application, but it can't be changed.</p>
+
         <!-- PAGE 1: Columns A–D (contact information) -->
         <section v-show="currentStep === 0" class="page" aria-label="Contact information">
           <h2 class="page-heading">Contact information</h2>
@@ -468,13 +491,11 @@
             <div class="form-row">
               <label for="track">Most interested track <span class="required">*</span></label>
               <div class="control-stack">
-                <span class="select-wrap"><select id="track" v-model="formData.track" required>
-                  <option value="">Select a track</option>
-                  <option>AI / ML</option>
-                  <option>Interactive Media</option>
-                  <option>Automotive</option>
-                  <option>Fintech</option>
+                <span class="select-wrap"><select id="track" v-model="formData.track" :disabled="tracks.length === 0" required>
+                  <option value="">{{ tracks.length ? 'Select a track' : 'Not announced yet' }}</option>
+                  <option v-for="track in tracks" :key="track" :value="track">{{ track }}</option>
                 </select></span>
+                <p v-if="tracks.length === 0" class="field-help">You can fill out everything else now and pick a track later.</p>
               </div>
             </div>
           </fieldset>
@@ -509,7 +530,7 @@
                   <input id="resume" ref="resumeInput" class="hidden-file-input" type="file" accept=".pdf,.doc,.docx" @change="onResumeChange" />
                 </div>
                 <p v-if="formData.resumeFileName" class="field-help file-name">Selected: {{ formData.resumeFileName }}</p>
-                <p v-else class="field-help">PDF, DOC, or DOCX. File is not uploaded by this preview.</p>
+                <p v-else class="field-help">PDF, DOC, or DOCX. Resume uploads aren't ready yet, so only the file name is saved.</p>
               </div>
             </div>
           </fieldset>
@@ -546,7 +567,7 @@
         <!-- PAGE 7: Review all 25 answers; no tracking columns or response records. -->
         <section v-show="currentStep === 6" class="page" aria-label="Review">
           <h2 class="page-heading">Review your application</h2>
-          <p class="page-text">Check your information before selecting <strong>Finish</strong>. Use <strong>Back</strong> to make changes.</p>
+          <p class="page-text">Check your information before selecting <strong>{{ submitLabel }}</strong>. Use <strong>Back</strong> to make changes.</p>
           <fieldset v-for="group in reviewGroups" :key="group.title" class="review-group">
             <legend>{{ group.title }}</legend>
             <dl style="margin: 0;">
@@ -556,28 +577,30 @@
               </div>
             </dl>
           </fieldset>
-          <div class="review-note">This is a local prototype. <strong>Finish</strong> advances to the completion page; it does not send data or upload your resume.</div>
+          <div v-if="tracks.length === 0" class="review-note"><strong>Tracks haven't been announced yet,</strong> so applications can't be submitted. Save your draft and check back soon.</div>
+          <div v-else-if="registrationOpen" class="review-note">You can make changes until registration closes on {{ deadlineText }}.</div>
         </section>
 
-        <!-- PAGE 8: Front-end only completion state -->
+        <!-- PAGE 8: Submitted -->
         <section v-show="currentStep === 7" class="page" aria-label="Complete">
           <div class="finish-icon" aria-hidden="true">&#10003;</div>
-          <h2 class="page-heading">Application form completed</h2>
-          <p class="page-text">You've reached the end of the GrizzHacks registration wizard preview.</p>
-          <div class="review-note"><strong>No application was submitted.</strong> The form is ready for you to connect your own submission and file-upload logic.</div>
-          <p class="quiet-text" style="margin-top: 18px;">Select <strong>Start Over</strong> to clear the fields and return to the beginning.</p>
+          <h2 class="page-heading">Application submitted</h2>
+          <p class="page-text">We have your application. Thanks for applying to GrizzHacks!</p>
+          <p v-if="registrationOpen" class="page-text">Need to fix something? Select <strong>Edit application</strong>. You can make changes until registration closes on {{ deadlineText }}.</p>
         </section>
       </div>
 
       <footer class="wizard-footer">
         <button type="button" id="btn-form-log-off" class="wizard-button">Log off</button>
         <span id="form-message" aria-live="polite"></span>
-        <span class="footer-note">{{ currentStep === lastStep ? 'Preview complete' : 'All fields marked * are required. For assistance: contact us at grizzhacks@oakland.edu.' }}</span>
+        <span class="footer-note">{{ footerNote }}</span>
         <div class="button-group">
-          <button v-if="currentStep > 0 && currentStep < lastStep" class="wizard-button" type="button" @click="previous">&lt; Back</button>
-          <button v-if="currentStep < lastStep - 1" class="wizard-button primary" type="button" @click="next">Next &gt;</button>
-          <button v-if="currentStep === lastStep - 1" class="wizard-button primary" type="button" @click="finish">Finish</button>
-          <button v-if="currentStep === lastStep" class="wizard-button primary" type="button" @click="startOver">Start Over</button>
+          <button v-if="currentStep > 0 && currentStep < lastStep" key="back" class="wizard-button" type="button" :disabled="submitting" @click="previous">&lt; Back</button>
+          <button v-if="!submitted && currentStep < lastStep" key="save" class="wizard-button" type="button" :disabled="submitting || !registrationOpen" @click="$emit('save')">Save draft</button>
+          <button v-if="submitted && currentStep < lastStep - 1" key="update" class="wizard-button" type="button" :disabled="!canSubmit" @click="submit">{{ submitLabel }}</button>
+          <button v-if="currentStep < lastStep - 1" key="next" class="wizard-button primary" type="button" :disabled="submitting" @click="next">Next &gt;</button>
+          <button v-if="currentStep === lastStep - 1" key="submit" class="wizard-button primary" type="button" :disabled="!canSubmit" @click="submit">{{ submitLabel }}</button>
+          <button v-if="currentStep === lastStep" key="edit" class="wizard-button primary" type="button" @click="editApplication">{{ registrationOpen ? 'Edit application' : 'View application' }}</button>
         </div>
       </footer>
       </section><!-- /#form-screen -->
@@ -612,15 +635,32 @@
             { title: 'Profiles & Resume', description: 'Add your online profiles or resume.' },
             { title: 'Agreements', description: 'Tell us why you want to attend and review the terms.' },
             { title: 'Review Application', description: 'Make sure everything looks correct.' },
-            { title: 'All Done!', description: 'You have reached the end of the form preview.' }
+            { title: 'All Done!', description: 'Your application is in.' }
           ],
           formData: blankFormData(),
           resumeFile: null,
-          accountEmail: '' // set by scripts/app.js from the signed-in account
+
+          // Set by scripts/app.js from the account and the database
+          accountEmail: '',
+          tracks: [],
+          deadline: null,
+          registrationOpen: false,
+          submitted: false,
+          submitting: false
         };
       },
       computed: {
         lastStep() { return this.steps.length - 1; },
+        canSubmit() { return this.registrationOpen && this.tracks.length > 0 && !this.submitting; },
+        submitLabel() { return this.submitted ? 'Update application' : 'Submit'; },
+        deadlineText() {
+          return this.deadline ? this.deadline.toLocaleString([], { dateStyle: 'long', timeStyle: 'short' }) : '';
+        },
+        footerNote() {
+          if (this.currentStep === this.lastStep) return 'Questions? Contact us at grizzhacks@oakland.edu.';
+          if (this.submitted && this.registrationOpen) return 'Changes are only saved when you select Update application.';
+          return 'All fields marked * are required. For assistance: contact us at grizzhacks@oakland.edu.';
+        },
         progressPercent() { return Math.round((this.currentStep / this.lastStep) * 100); },
         reviewGroups() {
           return [
@@ -674,44 +714,77 @@
             if (body) body.scrollTop = 0;
           });
         },
+        findInvalidField(step) {
+          const page = this.$el.querySelectorAll('.wizard-body > .page')[step];
+          return [...page.querySelectorAll('input, select, textarea')].find((field) => !field.checkValidity());
+        },
         validateCurrentPage() {
-          const page = this.$el.querySelectorAll('.wizard-body > .page')[this.currentStep];
-          if (!page) return true;
-          const controls = page.querySelectorAll('input, select, textarea');
-          for (const field of controls) {
-            if (!field.checkValidity()) {
-              field.reportValidity();
-              field.focus();
-              return false;
-            }
+          const field = this.findInvalidField(this.currentStep);
+          if (field) {
+            field.reportValidity();
+            field.focus();
           }
-          return true;
+          return !field;
+        },
+        // Check every page, and go to the first one with a problem.
+        validateAll() {
+          const step = this.steps.findIndex((_, index) => this.findInvalidField(index));
+          if (step === -1) return true;
+          this.currentStep = step;
+          this.$nextTick(() => this.validateCurrentPage());
+          return false;
         },
         next() {
           if (this.currentStep < this.lastStep - 1 && this.validateCurrentPage()) {
             this.currentStep += 1;
             this.scrollBodyToTop();
+            this.autoSave();
           }
         },
         previous() {
           if (this.currentStep > 0) {
             this.currentStep -= 1;
             this.scrollBodyToTop();
+            this.autoSave();
           }
         },
-        finish() {
-          // Front-end demo only. Implement your application's submit endpoint here.
-          // The selected resume is available as this.resumeFile for FormData upload.
-          if (!this.validateCurrentPage()) return;
+        // A submitted application has to stay complete, so its changes are only
+        // saved through submit(), which checks every page first.
+        autoSave() {
+          if (!this.submitted) this.$emit('save');
+        },
+        submit() {
+          if (this.canSubmit && this.validateAll()) this.$emit('submit');
+        },
+        showSubmitted() {
+          this.submitted = true;
           this.currentStep = this.lastStep;
           this.scrollBodyToTop();
+        },
+        editApplication() {
+          this.currentStep = 0;
+          this.scrollBodyToTop();
+        },
+        // Fill the form from the database.
+        openApplication(settings, answers, submitted) {
+          this.deadline = settings.deadline;
+          this.registrationOpen = settings.isOpen;
+          this.tracks = settings.tracks;
+          for (const key of Object.keys(this.formData)) {
+            if (key in answers) this.formData[key] = answers[key];
+          }
+          // The track list may have changed since they picked one.
+          if (this.tracks.length > 0 && !this.tracks.includes(this.formData.track)) this.formData.track = '';
+          if (submitted) this.showSubmitted();
         },
         setAccountEmail(email) {
           this.accountEmail = email;
           this.formData.email = email;
         },
-        startOver() {
+        resetForm() {
           this.currentStep = 0;
+          this.submitted = false;
+          this.submitting = false;
           this.formData = blankFormData();
           this.formData.email = this.accountEmail;
           this.resumeFile = null;
