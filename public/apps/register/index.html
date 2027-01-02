@@ -19,6 +19,7 @@
     html, body                              { width: 100%; height: 100%; min-width: 0; margin: 0; padding: 0; }
     body                                    { overflow: hidden; font: 11px Tahoma, "MS Sans Serif", Verdana, sans-serif; color: var(--win-ink); }
     [v-cloak]                               { display: none; }
+    [hidden]                                { display: none !important; } /* beats display: flex on .wizard-surface */
 
     /* Main Layout */
 
@@ -119,6 +120,14 @@
     #vueApp .wizard-button.primary          { box-shadow: inset -1px -1px #404040, inset 1px 1px white, inset -2px -2px #808080, inset 2px 2px #dfdfdf, 0 0 0 1px #4c4c4c; }
     #vueApp .wizard-button.primary:active   { box-shadow: inset 1px 1px #404040, inset -1px -1px white, inset 2px 2px #808080, 0 0 0 1px #4c4c4c; }
 
+    /* Account and Email Verification Screens */
+
+    .auth-body                              { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 18px 19px 14px; }
+    .auth-message                           { min-height: 17px; margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+    .auth-buttons                           { flex-wrap: wrap; }
+    #form-message:empty                     { display: none; }
+    #vueApp .form-row input[readonly]:not(.file-value) { background: var(--win-face); }
+
     /* Responsive Layout */
 
     @media (max-width: 740px) {
@@ -179,7 +188,90 @@
 
     <main class="content-container">
       <!-- Everything on the right, including form controls, is INSIDE this inset panel. -->
-      <div class="wizard-surface">
+      <!-- One screen shows at a time; render() in scripts/app.js picks it from the sign-in state. -->
+      <!-- The wizard looks up .wizard-body and .page, so don't use those classes outside #form-screen. -->
+
+      <!-- SCREEN 1: Welcome -->
+      <section id="welcome-screen" class="wizard-surface" aria-labelledby="welcome-title" hidden>
+        <header class="wizard-header">
+          <h1 id="welcome-title" class="wizard-title">Welcome to Setup</h1>
+          <p class="wizard-description">GrizzHacks application registration.</p>
+        </header>
+        <div class="auth-body">
+          <h2 class="page-heading">Welcome to GrizzHacks</h2>
+          <p class="page-text">This wizard will help you create an account and fill out your GrizzHacks application.</p>
+          <fieldset class="installer-group">
+            <legend>How it works</legend>
+            <ol class="step-list">
+              <li><strong>Create an account</strong> with your email address and a password.</li>
+              <li><strong>Verify your email</strong> using the link we send you.</li>
+              <li><strong>Fill out the application</strong>, then review your answers.</li>
+            </ol>
+          </fieldset>
+          <p class="page-text">The application asks for your contact information, background, education, event preferences, and why you want to attend. Online profiles and a resume are optional.</p>
+          <p class="page-text">Select <strong>Next</strong> to get started. If you already have an account, you can log on from the next screen.</p>
+          <p class="quiet-text">This version is a preview. It does not submit your application yet.</p>
+        </div>
+        <footer class="wizard-footer">
+          <div class="button-group auth-buttons">
+            <button type="button" id="btn-welcome-next" class="wizard-button primary">Next &gt;</button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- SCREEN 2: Log on or create an account -->
+      <section id="account-screen" class="wizard-surface" aria-labelledby="account-title" hidden>
+        <header class="wizard-header">
+          <h1 id="account-title" class="wizard-title">Log On to GrizzHacks</h1>
+          <p class="wizard-description">Log on or create an account to start your application.</p>
+        </header>
+        <div class="auth-body">
+          <fieldset class="installer-group">
+            <legend>Your account</legend>
+            <div class="form-row">
+              <label for="acct-email">Email</label>
+              <div class="control-stack"><input id="acct-email" type="email" autocomplete="email" required /></div>
+            </div>
+            <div class="form-row">
+              <label for="acct-password">Password</label>
+              <!-- app.js switches autocomplete to "new-password" when creating an account. -->
+              <div class="control-stack"><input id="acct-password" type="password" autocomplete="current-password" required /></div>
+            </div>
+          </fieldset>
+          <p id="acct-message" class="auth-message" aria-live="polite"></p>
+        </div>
+        <footer class="wizard-footer">
+          <div class="button-group auth-buttons">
+            <button type="button" id="btn-log-on" class="wizard-button primary">Log on</button>
+            <button type="button" id="btn-create" class="wizard-button">Create account</button>
+            <button type="button" id="btn-forgot" class="wizard-button">Forgot password?</button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- SCREEN 3: Check your email -->
+      <section id="verify-screen" class="wizard-surface" aria-labelledby="verify-title" hidden>
+        <header class="wizard-header">
+          <h1 id="verify-title" class="wizard-title">Check Your Email</h1>
+          <p class="wizard-description">Verify your email address to continue your application.</p>
+        </header>
+        <div class="auth-body">
+          <p class="page-text">We sent a verification link to <strong id="verify-email"></strong>.</p>
+          <p class="page-text">Open the link in that email, then come back here and select <strong>I've verified</strong>. If you don't see it, check your spam folder or select <strong>Resend</strong>.</p>
+          <p class="page-text">Wrong address? Select <strong>Log off</strong> and create an account with the correct one.</p>
+          <p id="verify-message" class="auth-message" aria-live="polite"></p>
+        </div>
+        <footer class="wizard-footer">
+          <div class="button-group auth-buttons">
+            <button type="button" id="btn-verified" class="wizard-button primary">I've verified</button>
+            <button type="button" id="btn-resend" class="wizard-button">Resend</button>
+            <button type="button" id="btn-log-off" class="wizard-button">Log off</button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- SCREEN 4: Application form -->
+      <section id="form-screen" class="wizard-surface" aria-label="Application form" hidden>
 
       <header class="wizard-header">
         <div class="wizard-eyebrow">{{ currentStep === lastStep ? 'COMPLETE' : 'STEP ' + (currentStep + 1) + ' OF ' + (steps.length - 1) }}</div>
@@ -191,27 +283,8 @@
       </header>
 
       <div class="wizard-body">
-        <!-- PAGE 1: Welcome -->
-        <section v-show="currentStep === 0" class="page" aria-label="Welcome">
-          <h2 class="page-heading">Welcome to GrizzHacks</h2>
-          <p class="page-text">This registration wizard will guide you through the GrizzHacks application. Select <strong>Next</strong> to get started.</p>
-          <fieldset class="installer-group">
-            <legend>Application sections</legend>
-            <ol class="step-list">
-              <li>Contact information</li>
-              <li>Personal background</li>
-              <li>Education</li>
-              <li>Event preferences</li>
-              <li>Profiles &amp; resume</li>
-              <li>Motivation &amp; agreements</li>
-              <li>Review</li>
-            </ol>
-          </fieldset>
-          <p class="quiet-text">You can use <strong>Back</strong> and <strong>Next</strong> to edit your answers. This version is a front-end form only; it does not submit your application to a server.</p>
-        </section>
-
-        <!-- PAGE 2: Columns A–D (contact information) -->
-        <section v-show="currentStep === 1" class="page" aria-label="Contact information">
+        <!-- PAGE 1: Columns A–D (contact information) -->
+        <section v-show="currentStep === 0" class="page" aria-label="Contact information">
           <h2 class="page-heading">Contact information</h2>
           <fieldset class="installer-group">
             <legend>How can we reach you?</legend>
@@ -228,14 +301,14 @@
               <div class="control-stack"><input id="phone" type="tel" v-model.trim="formData.phone" autocomplete="tel" placeholder="+1 (555) 555-1234" required /></div>
             </div>
             <div class="form-row">
-              <label for="email">Email address <span class="required">*</span></label>
-              <div class="control-stack"><input id="email" type="email" v-model.trim="formData.email" autocomplete="email" placeholder="you@example.com" required /></div>
+              <label for="email">Email (from your account)</label>
+              <div class="control-stack"><input id="email" type="email" v-model.trim="formData.email" readonly /></div>
             </div>
           </fieldset>
         </section>
 
-        <!-- PAGE 3: Columns E–H (personal background) -->
-        <section v-show="currentStep === 2" class="page" aria-label="Personal background">
+        <!-- PAGE 2: Columns E–H (personal background) -->
+        <section v-show="currentStep === 1" class="page" aria-label="Personal background">
           <h2 class="page-heading">Personal background</h2>
           <fieldset class="installer-group">
             <legend>About you</legend>
@@ -289,8 +362,8 @@
           <p class="field-help">Demographic responses can be left blank or answered with “Prefer not to answer.”</p>
         </section>
 
-        <!-- PAGE 4: Columns I–L (education) -->
-        <section v-show="currentStep === 3" class="page" aria-label="Education">
+        <!-- PAGE 3: Columns I–L (education) -->
+        <section v-show="currentStep === 2" class="page" aria-label="Education">
           <h2 class="page-heading">Education</h2>
           <fieldset class="installer-group">
             <legend>Academic details</legend>
@@ -351,8 +424,8 @@
           </fieldset>
         </section>
 
-        <!-- PAGE 5: Columns M–N, T and V (event preferences) -->
-        <section v-show="currentStep === 4" class="page" aria-label="Event preferences">
+        <!-- PAGE 4: Columns M–N, T and V (event preferences) -->
+        <section v-show="currentStep === 3" class="page" aria-label="Event preferences">
           <h2 class="page-heading">Event preferences</h2>
           <fieldset class="installer-group">
             <legend>At the event</legend>
@@ -407,8 +480,8 @@
           </fieldset>
         </section>
 
-        <!-- PAGE 6: Columns O–S (online profiles and resume) -->
-        <section v-show="currentStep === 5" class="page" aria-label="Profiles and resume">
+        <!-- PAGE 5: Columns O–S (online profiles and resume) -->
+        <section v-show="currentStep === 4" class="page" aria-label="Profiles and resume">
           <h2 class="page-heading">Profiles &amp; resume</h2>
           <p class="page-text">Share any relevant links or a resume. Profile fields are optional.</p>
           <fieldset class="installer-group">
@@ -442,8 +515,8 @@
           </fieldset>
         </section>
 
-        <!-- PAGE 7: Columns U, W–Y (motivation and agreements) -->
-        <section v-show="currentStep === 6" class="page" aria-label="Motivation and agreements">
+        <!-- PAGE 6: Columns U, W–Y (motivation and agreements) -->
+        <section v-show="currentStep === 5" class="page" aria-label="Motivation and agreements">
           <h2 class="page-heading">Motivation &amp; agreements</h2>
           <fieldset class="installer-group">
             <legend>Your application</legend>
@@ -470,8 +543,8 @@
           </fieldset>
         </section>
 
-        <!-- PAGE 8: Review all 25 answers; no tracking columns or response records. -->
-        <section v-show="currentStep === 7" class="page" aria-label="Review">
+        <!-- PAGE 7: Review all 25 answers; no tracking columns or response records. -->
+        <section v-show="currentStep === 6" class="page" aria-label="Review">
           <h2 class="page-heading">Review your application</h2>
           <p class="page-text">Check your information before selecting <strong>Finish</strong>. Use <strong>Back</strong> to make changes.</p>
           <fieldset v-for="group in reviewGroups" :key="group.title" class="review-group">
@@ -486,8 +559,8 @@
           <div class="review-note">This is a local prototype. <strong>Finish</strong> advances to the completion page; it does not send data or upload your resume.</div>
         </section>
 
-        <!-- PAGE 9: Front-end only completion state -->
-        <section v-show="currentStep === 8" class="page" aria-label="Complete">
+        <!-- PAGE 8: Front-end only completion state -->
+        <section v-show="currentStep === 7" class="page" aria-label="Complete">
           <div class="finish-icon" aria-hidden="true">&#10003;</div>
           <h2 class="page-heading">Application form completed</h2>
           <p class="page-text">You've reached the end of the GrizzHacks registration wizard preview.</p>
@@ -497,7 +570,9 @@
       </div>
 
       <footer class="wizard-footer">
-        <span class="footer-note">{{ currentStep === lastStep ? 'Preview complete' : 'All fields marked * are required.' }}</span>
+        <button type="button" id="btn-form-log-off" class="wizard-button">Log off</button>
+        <span id="form-message" aria-live="polite"></span>
+        <span class="footer-note">{{ currentStep === lastStep ? 'Preview complete' : 'All fields marked * are required. For assistance: contact us at grizzhacks@oakland.edu.' }}</span>
         <div class="button-group">
           <button v-if="currentStep > 0 && currentStep < lastStep" class="wizard-button" type="button" @click="previous">&lt; Back</button>
           <button v-if="currentStep < lastStep - 1" class="wizard-button primary" type="button" @click="next">Next &gt;</button>
@@ -505,7 +580,7 @@
           <button v-if="currentStep === lastStep" class="wizard-button primary" type="button" @click="startOver">Start Over</button>
         </div>
       </footer>
-      </div><!-- /.wizard-surface -->
+      </section><!-- /#form-screen -->
     </main>
   </div>
 
@@ -530,7 +605,6 @@
         return {
           currentStep: 0,
           steps: [
-            { title: 'Welcome to Setup', description: 'GrizzHacks application registration.' },
             { title: 'Contact Information', description: 'Tell us how to contact you.' },
             { title: 'Personal Background', description: 'Share a little about yourself.' },
             { title: 'Education', description: 'Tell us about your academic background.' },
@@ -541,7 +615,8 @@
             { title: 'All Done!', description: 'You have reached the end of the form preview.' }
           ],
           formData: blankFormData(),
-          resumeFile: null
+          resumeFile: null,
+          accountEmail: '' // set by scripts/app.js from the signed-in account
         };
       },
       computed: {
@@ -631,9 +706,14 @@
           this.currentStep = this.lastStep;
           this.scrollBodyToTop();
         },
+        setAccountEmail(email) {
+          this.accountEmail = email;
+          this.formData.email = email;
+        },
         startOver() {
           this.currentStep = 0;
           this.formData = blankFormData();
+          this.formData.email = this.accountEmail;
           this.resumeFile = null;
           const resume = this.$el.querySelector('#resume');
           if (resume) resume.value = '';

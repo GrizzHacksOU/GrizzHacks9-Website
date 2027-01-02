@@ -1,3 +1,188 @@
-import { auth, database } from "/shared/scripts/firebase.js";
+import {
+    auth,
+    database,
+    onAuthStateChanged,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    sendEmailVerification,
+    sendPasswordResetEmail,
+    signOut,
+} from "/shared/scripts/firebase.js";
 
 console.log("Firebase project:", auth.app.options.projectId);
+
+const byId = (id) => document.getElementById(id);
+
+const screens = {
+    welcome: byId("welcome-screen"),
+    account: byId("account-screen"),
+    verify: byId("verify-screen"),
+    form: byId("form-screen"),
+};
+
+const emailInput = byId("acct-email");
+const passwordInput = byId("acct-password");
+const accountMessage = byId("acct-message");
+const verifyMessage = byId("verify-message");
+
+// Where the "continue" button on Firebase's email pages sends people.
+const CONTINUE = { url: `${location.origin}/?open=register` };
+
+const DEFAULT_ERROR = "Something went wrong. Please try again.";
+const ERROR_MESSAGES = {
+    "auth/invalid-credential": "ERROR 401: Email or password not recognized.",
+    "auth/email-already-in-use": "ERROR 409: That email already has an account. Try logging on.",
+    "auth/weak-password": "Password too weak. Use at least 6 characters.",
+    "auth/invalid-email": "That doesn't look like an email address.",
+    "auth/missing-email": "Enter your email address first.",
+    "auth/missing-password": "Enter your password.",
+    "auth/too-many-requests": "ERROR 429: Too many tries. Take 5 and try again.",
+    "auth/network-request-failed": "Connection lost. Check your dial-up and retry.",
+};
+
+// ---------- Screens ----------
+
+// Show one screen and hide the others.
+function showScreen(name) {
+    for (const screen of Object.values(screens)) {
+        screen.hidden = true;
+    }
+    screens[name].hidden = false;
+}
+
+let currentUid = null;
+let welcomeDone = false; // the welcome screen only shows to new, signed-out visitors
+
+// The signed-in user decides which screen shows.
+function render(user) {
+    const uid = user ? user.uid : null;
+
+    // Signed in, signed off, or switched accounts (possibly in another tab):
+    // never leave one person's details on screen for the next.
+    if (uid !== currentUid) {
+        currentUid = uid;
+        clearFields();
+    }
+
+    if (user) {
+        welcomeDone = true;
+        byId("verify-email").textContent = user.email;
+        app.setAccountEmail(user.email);
+    }
+
+    showScreen(
+        !user ? (welcomeDone ? "account" : "welcome")
+        : !user.emailVerified ? "verify"
+        : "form"
+    );
+}
+
+// `app` is the Vue form defined in index.html. Vue owns those fields, so they
+// have to be changed through it rather than through the DOM.
+function clearFields() {
+    emailInput.value = "";
+    passwordInput.value = "";
+    passwordInput.autocomplete = "current-password";
+    accountMessage.textContent = "";
+    verifyMessage.textContent = "";
+    byId("verify-email").textContent = "";
+    app.setAccountEmail("");
+    app.startOver();
+}
+
+// ---------- Account actions ----------
+
+async function logOn() {
+    passwordInput.autocomplete = "current-password";
+    await signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
+}
+
+async function createAccount() {
+    // Set this before they type, so the browser can offer a strong password.
+    passwordInput.autocomplete = "new-password";
+    if (!passwordInput.value) {
+        accountMessage.textContent = "Choose a password with at least 6 characters, then select Create account again.";
+        passwordInput.focus();
+        return;
+    }
+
+    const { user } = await createUserWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
+
+    // The account exists and the verify screen is up now, so a failure to send
+    // the email has to be reported there instead of on the account screen.
+    try {
+        await sendEmailVerification(user, CONTINUE);
+    } catch (error) {
+        showError(error, verifyMessage);
+    }
+}
+
+async function forgotPassword() {
+    try {
+        await sendPasswordResetEmail(auth, emailInput.value.trim(), CONTINUE);
+    } catch (error) {
+        // Don't reveal whether an email has an account.
+        if (error.code !== "auth/user-not-found") throw error;
+    }
+    accountMessage.textContent = "If an account exists for that email, a reset link is on its way.";
+}
+
+async function checkVerified() {
+    await auth.currentUser.reload();
+    await auth.currentUser.getIdToken(true); // so Firestore sees the verified flag too
+    render(auth.currentUser); // reload() doesn't trigger onAuthStateChanged
+
+    if (!auth.currentUser.emailVerified) {
+        verifyMessage.textContent = "Still waiting on that link. Check your spam folder.";
+    }
+}
+
+async function resendEmail() {
+    await sendEmailVerification(auth.currentUser, CONTINUE);
+    verifyMessage.textContent = "Sent again. Check your inbox and your spam folder.";
+}
+
+async function logOff() {
+    await signOut(auth); // render() clears the fields
+}
+
+// ---------- Buttons ----------
+
+function showError(error, messageElement) {
+    console.error(error);
+    messageElement.textContent = ERROR_MESSAGES[error.code] ?? DEFAULT_ERROR;
+}
+
+let busy = false; // ignore clicks while a Firebase call is running
+
+function onClick(buttonId, messageElement, action) {
+    byId(buttonId).addEventListener("click", async () => {
+        if (busy) return;
+        busy = true;
+        messageElement.textContent = "";
+        try {
+            await action();
+        } catch (error) {
+            showError(error, messageElement);
+        } finally {
+            busy = false;
+        }
+    });
+}
+
+byId("btn-welcome-next").addEventListener("click", () => {
+    welcomeDone = true;
+    render(auth.currentUser);
+    emailInput.focus();
+});
+
+onClick("btn-log-on", accountMessage, logOn);
+onClick("btn-create", accountMessage, createAccount);
+onClick("btn-forgot", accountMessage, forgotPassword);
+onClick("btn-verified", verifyMessage, checkVerified);
+onClick("btn-resend", verifyMessage, resendEmail);
+onClick("btn-log-off", verifyMessage, logOff);
+onClick("btn-form-log-off", byId("form-message"), logOff);
+
+// Runs once on page load, then on every sign-in and sign-out.
+onAuthStateChanged(auth, render);

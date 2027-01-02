@@ -17,5 +17,13 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 
+export {
+    onAuthStateChanged,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    sendEmailVerification,
+    sendPasswordResetEmail,
+    signOut,
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 export const auth = getAuth(app);
 export const database = getFirestore(app);
