@@ -2,12 +2,12 @@
 const teams = [
     {
         id: "team1",
-        name: "Placeholder 1",
+        name: "eboard",
         members: [
             {
                 id: "person1",
-                name: "Person 1",
-                role: "Software Developer",
+                name: "Kaeden Bryer",
+                role: "President",
                 major: "Computer Science",
                 graduationYear: 2027,
                 image: "",

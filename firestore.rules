@@ -1,0 +1,147 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Deadline and track list. Edit them in the console at config/registration.
+    // Registration stays closed until that document exists.
+    function settings() {
+      return get(/databases/$(database)/documents/config/registration).data;
+    }
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isVerified() {
+      return request.auth.token.email_verified == true;
+    }
+
+    function isOpen() {
+      return request.time < settings().deadline;
+    }
+
+    // ---------- Application checks ----------
+
+    // Blank or missing is fine here; submitReady() decides what's required.
+    function isText(answers, field, maxLength) {
+      return answers.get(field, '') is string
+        && answers.get(field, '').size() <= maxLength;
+    }
+
+    function isCheckbox(answers, field) {
+      return answers.get(field, false) is bool;
+    }
+
+    // Keep these limits in step with the maxlength attributes in
+    // public/apps/register/index.html.
+    function validAnswers(answers) {
+      return answers is map
+        && answers.keys().hasOnly([
+          'firstName', 'lastName', 'phone',
+          'age', 'gender', 'genderOther', 'ethnicity', 'country',
+          'school', 'major', 'studyLevel', 'graduationYear',
+          'shirtSize', 'dietary', 'lookingFor', 'track',
+          'github', 'linkedin', 'devpost', 'portfolio', 'resumeFileName',
+          'whyAttend', 'agreeCode', 'agreeShare', 'agreeMarketing'
+        ])
+        && isText(answers, 'firstName', 100)
+        && isText(answers, 'lastName', 100)
+        && isText(answers, 'phone', 40)
+        && (answers.get('age', '') == '' || answers.age is int)
+        && isText(answers, 'gender', 50)
+        && isText(answers, 'genderOther', 100)
+        && isText(answers, 'ethnicity', 200)
+        && isText(answers, 'country', 100)
+        && isText(answers, 'school', 200)
+        && isText(answers, 'major', 200)
+        && isText(answers, 'studyLevel', 100)
+        && isText(answers, 'graduationYear', 50)
+        && isText(answers, 'shirtSize', 10)
+        && isText(answers, 'dietary', 500)
+        && isText(answers, 'lookingFor', 50)
+        && isText(answers, 'track', 100)
+        && isText(answers, 'github', 300)
+        && isText(answers, 'linkedin', 300)
+        && isText(answers, 'devpost', 300)
+        && isText(answers, 'portfolio', 300)
+        && isText(answers, 'resumeFileName', 255)
+        && isText(answers, 'whyAttend', 2000)
+        && isCheckbox(answers, 'agreeCode')
+        && isCheckbox(answers, 'agreeShare')
+        && isCheckbox(answers, 'agreeMarketing');
+    }
+
+    // The form sends every field, even blank ones, so being present isn't
+    // enough: required answers can't be empty or just spaces either.
+    function submitReady(data) {
+      let answers = data.answers;
+      return answers.keys().hasAll([
+          'firstName', 'lastName', 'phone', 'age', 'country',
+          'school', 'major', 'studyLevel', 'graduationYear',
+          'shirtSize', 'track', 'whyAttend', 'agreeCode', 'agreeShare'
+        ])
+        && answers.firstName.trim() != ''
+        && answers.lastName.trim() != ''
+        && answers.phone.trim() != ''
+        && answers.age is int && answers.age >= 18 && answers.age <= 120
+        && answers.country.trim() != ''
+        && answers.school.trim() != ''
+        && answers.major.trim() != ''
+        && answers.studyLevel.trim() != ''
+        && answers.graduationYear.trim() != ''
+        && answers.shirtSize.trim() != ''
+        && answers.whyAttend.trim() != ''
+        && answers.agreeCode == true
+        && answers.agreeShare == true
+        && answers.track in settings().tracks
+        && validSubmittedAt(data);
+    }
+
+    // Stamped by the server on submit. Edits after that can keep the original.
+    function validSubmittedAt(data) {
+      return data.submittedAt == request.time
+        || (resource != null && data.submittedAt == resource.data.submittedAt);
+    }
+
+    function validShape(data) {
+      return data.keys().hasOnly([
+          'email', 'status', 'decision', 'answers',
+          'createdAt', 'updatedAt', 'submittedAt'
+        ])
+        && data.email == request.auth.token.email
+        && data.status in ['draft', 'submitted']
+        && data.updatedAt == request.time
+        && validAnswers(data.answers)
+        && (
+          (data.status == 'draft' && !('submittedAt' in data))
+          || (data.status == 'submitted' && submitReady(data))
+        );
+    }
+
+    // ---------- Access ----------
+    // Anything not matched below is denied.
+
+    match /config/registration {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /applications/{uid} {
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid) && isVerified() && isOpen()
+        && validShape(request.resource.data)
+        && request.resource.data.decision == 'pending'
+        && request.resource.data.createdAt == request.time;
+
+      // Only organizers set decision, from the console or a script.
+      allow update: if isOwner(uid) && isVerified() && isOpen()
+        && validShape(request.resource.data)
+        && !request.resource.data.diff(resource.data)
+              .affectedKeys().hasAny(['decision', 'createdAt']);
+
+      allow delete: if false;
+    }
+  }
+}

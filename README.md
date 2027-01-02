@@ -34,6 +34,7 @@ Then open the URL the terminal prints (usually `http://localhost:5173`).
 | `npm run build` | Type-checks and builds the production site into `dist/` |
 | `npm run preview` | Serves the built `dist/` folder locally. This is what Vercel will serve. |
 | `npm run lint` | Runs ESLint |
+| `npm run test:rules` | Tests `firestore.rules` on a local emulator. Needs the Firebase CLI (`npm i -g firebase-tools`) and Java 21+ on your PATH. |
 
 ---
 

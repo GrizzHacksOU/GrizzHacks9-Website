@@ -290,15 +290,15 @@
             <legend>How can we reach you?</legend>
             <div class="form-row">
               <label for="firstName">First name <span class="required">*</span></label>
-              <div class="control-stack"><input id="firstName" type="text" v-model.trim="formData.firstName" autocomplete="given-name" required /></div>
+              <div class="control-stack"><input id="firstName" type="text" v-model.trim="formData.firstName" maxlength="100" autocomplete="given-name" required /></div>
             </div>
             <div class="form-row">
               <label for="lastName">Last name <span class="required">*</span></label>
-              <div class="control-stack"><input id="lastName" type="text" v-model.trim="formData.lastName" autocomplete="family-name" required /></div>
+              <div class="control-stack"><input id="lastName" type="text" v-model.trim="formData.lastName" maxlength="100" autocomplete="family-name" required /></div>
             </div>
             <div class="form-row">
               <label for="phone">Phone number <span class="required">*</span></label>
-              <div class="control-stack"><input id="phone" type="tel" v-model.trim="formData.phone" autocomplete="tel" placeholder="+1 (555) 555-1234" required /></div>
+              <div class="control-stack"><input id="phone" type="tel" v-model.trim="formData.phone" maxlength="40" autocomplete="tel" placeholder="+1 (555) 555-1234" required /></div>
             </div>
             <div class="form-row">
               <label for="email">Email (from your account)</label>
@@ -331,12 +331,12 @@
             </div>
             <div class="form-row" v-if="formData.gender === 'Self-describe'">
               <label for="genderOther">Gender (self-describe)</label>
-              <div class="control-stack"><input id="genderOther" type="text" v-model.trim="formData.genderOther" /></div>
+              <div class="control-stack"><input id="genderOther" type="text" v-model.trim="formData.genderOther" maxlength="100" /></div>
             </div>
             <div class="form-row">
               <label for="ethnicity">Race / ethnicity</label>
               <div class="control-stack">
-                <input id="ethnicity" type="text" v-model.trim="formData.ethnicity" list="ethnicitySuggestions" placeholder="Enter or choose a response" />
+                <input id="ethnicity" type="text" v-model.trim="formData.ethnicity" maxlength="200" list="ethnicitySuggestions" placeholder="Enter or choose a response" />
                 <datalist id="ethnicitySuggestions">
                   <option value="Asian / Pacific Islander"></option>
                   <option value="White / Caucasian"></option>
@@ -351,7 +351,7 @@
             <div class="form-row">
               <label for="country">Country of residence <span class="required">*</span></label>
               <div class="control-stack">
-                <input id="country" type="text" v-model.trim="formData.country" list="countrySuggestions" autocomplete="country-name" required />
+                <input id="country" type="text" v-model.trim="formData.country" maxlength="100" list="countrySuggestions" autocomplete="country-name" required />
                 <datalist id="countrySuggestions">
                   <option value="United States"></option><option value="Canada"></option><option value="India"></option>
                   <option value="Tunisia"></option><option value="Bangladesh"></option><option value="China"></option>
@@ -370,7 +370,7 @@
             <div class="form-row">
               <label for="school">School <span class="required">*</span></label>
               <div class="control-stack">
-                <input id="school" type="text" v-model.trim="formData.school" list="schoolSuggestions" placeholder="School you attend" required />
+                <input id="school" type="text" v-model.trim="formData.school" maxlength="200" list="schoolSuggestions" placeholder="School you attend" required />
                 <datalist id="schoolSuggestions">
                   <option value="Oakland University"></option>
                   <option value="The University of Michigan"></option>
@@ -385,7 +385,7 @@
             <div class="form-row">
               <label for="major">Major <span class="required">*</span></label>
               <div class="control-stack">
-                <input id="major" type="text" v-model.trim="formData.major" list="majorSuggestions" placeholder="Your field of study" required />
+                <input id="major" type="text" v-model.trim="formData.major" maxlength="200" list="majorSuggestions" placeholder="Your field of study" required />
                 <datalist id="majorSuggestions">
                   <option value="Computer Science"></option>
                   <option value="Computer Engineering"></option>
@@ -417,7 +417,7 @@
             <div class="form-row">
               <label for="graduationYear">Expected graduation <span class="required">*</span></label>
               <div class="control-stack">
-                <input id="graduationYear" type="text" v-model.trim="formData.graduationYear" placeholder="e.g. 2028 or May 2028" required />
+                <input id="graduationYear" type="text" v-model.trim="formData.graduationYear" maxlength="50" placeholder="e.g. 2028 or May 2028" required />
                 <p class="field-help">You can enter a year, month and year, or “Graduated” if applicable.</p>
               </div>
             </div>
@@ -442,7 +442,7 @@
             <div class="form-row">
               <label for="dietary">Dietary restrictions</label>
               <div class="control-stack">
-                <input id="dietary" type="text" v-model.trim="formData.dietary" list="dietarySuggestions" placeholder="None, Halal, Vegetarian, allergies…" />
+                <input id="dietary" type="text" v-model.trim="formData.dietary" maxlength="500" list="dietarySuggestions" placeholder="None, Halal, Vegetarian, allergies…" />
                 <datalist id="dietarySuggestions">
                   <option value="None"></option><option value="Halal"></option><option value="Vegetarian"></option>
                   <option value="Vegan"></option><option value="Kosher"></option><option value="Celiac Disease"></option>
@@ -487,16 +487,16 @@
           <fieldset class="installer-group">
             <legend>Online profiles</legend>
             <div class="form-row"><label for="github">GitHub</label>
-              <div class="control-stack"><input id="github" type="url" v-model.trim="formData.github" placeholder="https://github.com/username" /></div>
+              <div class="control-stack"><input id="github" type="url" v-model.trim="formData.github" maxlength="300" placeholder="https://github.com/username" /></div>
             </div>
             <div class="form-row"><label for="linkedin">LinkedIn</label>
-              <div class="control-stack"><input id="linkedin" type="url" v-model.trim="formData.linkedin" placeholder="https://www.linkedin.com/in/username" /></div>
+              <div class="control-stack"><input id="linkedin" type="url" v-model.trim="formData.linkedin" maxlength="300" placeholder="https://www.linkedin.com/in/username" /></div>
             </div>
             <div class="form-row"><label for="devpost">Devpost</label>
-              <div class="control-stack"><input id="devpost" type="url" v-model.trim="formData.devpost" placeholder="https://devpost.com/username" /></div>
+              <div class="control-stack"><input id="devpost" type="url" v-model.trim="formData.devpost" maxlength="300" placeholder="https://devpost.com/username" /></div>
             </div>
             <div class="form-row"><label for="portfolio">Portfolio / website</label>
-              <div class="control-stack"><input id="portfolio" type="url" v-model.trim="formData.portfolio" placeholder="https://example.com" /></div>
+              <div class="control-stack"><input id="portfolio" type="url" v-model.trim="formData.portfolio" maxlength="300" placeholder="https://example.com" /></div>
             </div>
           </fieldset>
           <fieldset class="installer-group">
@@ -522,7 +522,7 @@
             <legend>Your application</legend>
             <div class="form-row">
               <label for="whyAttend">Why do you want to come to GrizzHacks? <span class="required">*</span></label>
-              <div class="control-stack"><textarea id="whyAttend" rows="5" v-model.trim="formData.whyAttend" required placeholder="Tell us what you'd like to learn, build, or experience."></textarea></div>
+              <div class="control-stack"><textarea id="whyAttend" rows="5" v-model.trim="formData.whyAttend" maxlength="2000" required placeholder="Tell us what you'd like to learn, build, or experience."></textarea></div>
             </div>
           </fieldset>
           <fieldset class="installer-group">
