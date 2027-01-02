@@ -68,6 +68,8 @@ GrizzHacks9-Website/
         └── styles/            tokens.css, fonts.css, base.css, crt.css
 ```
 
+**Deep links:** link to `/?open=<app id>` to open the desktop with that app showing, e.g. `/?open=register`. App ids are in `src/shell/data/apps.ts`. The verification and password reset emails use `/?open=register`, so don't rename that id.
+
 **Anything in `public/` is served from the site root.** `public/apps/faq/index.html` is at the URL `/apps/faq/index.html`. The word `public` should never appear in an URL.
 
 ---

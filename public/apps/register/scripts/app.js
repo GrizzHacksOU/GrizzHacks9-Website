@@ -108,8 +108,9 @@ async function createAccount() {
 
     const { user } = await createUserWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
 
-    // The account exists and the verify screen is up now, so a failure to send
-    // the email has to be reported there instead of on the account screen.
+    // Show the verify screen now instead of waiting for the listener below, so a
+    // failure to send the email is reported there and isn't cleared afterward.
+    render(auth.currentUser);
     try {
         await sendEmailVerification(user, CONTINUE);
     } catch (error) {
@@ -185,4 +186,16 @@ onClick("btn-log-off", verifyMessage, logOff);
 onClick("btn-form-log-off", byId("form-message"), logOff);
 
 // Runs once on page load, then on every sign-in and sign-out.
-onAuthStateChanged(auth, render);
+onAuthStateChanged(auth, async (user) => {
+    // A saved sign-in keeps its old emailVerified value, so people arriving from
+    // the link in their email need a refresh before we pick the screen.
+    if (user && !user.emailVerified) {
+        try {
+            await user.reload();
+            if (user.emailVerified) await user.getIdToken(true);
+        } catch (error) {
+            console.error(error); // offline, etc.: show what we have
+        }
+    }
+    render(auth.currentUser);
+});

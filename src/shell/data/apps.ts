@@ -2,7 +2,7 @@ import type { AppDef } from "../types/app";
 
 export const APPS: AppDef[] = [
     {
-        id: 'registration',
+        id: 'register',
         title: 'Register for GrizzHacks',
         icon: '/shared/assets/registration256.png',
         url: '/apps/register/index.html'
